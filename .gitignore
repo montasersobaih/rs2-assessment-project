@@ -5,6 +5,7 @@
 # Included project files and directories
 !.mvn/
 !.mvn/**
+!.gitattributes
 !.gitignore
 !mvnw
 !mvnw.cmd
