@@ -1,0 +1,14 @@
+# Excluded everything
+**/
+**/**
+
+# Included project files and directories
+!.mvn/
+!.mvn/**
+!.gitignore
+!mvnw
+!mvnw.cmd
+!pom.xml
+!README.md
+
+# Included modules
