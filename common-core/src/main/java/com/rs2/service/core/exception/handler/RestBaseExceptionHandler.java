@@ -11,7 +11,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.exc.InvalidFormatException;
@@ -24,6 +26,7 @@ import tools.jackson.databind.exc.InvalidFormatException;
  * @since 1.0.0
  */
 
+@ResponseStatus(HttpStatus.OK)
 public abstract class RestBaseExceptionHandler {
 
     private static final String MESSAGE_KEY_PREFIX = "message.";
