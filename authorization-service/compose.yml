@@ -1,0 +1,14 @@
+services:
+  authorization-service-build:
+    profiles: [ "build" ]
+    image: authorization-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+  authorization-service:
+    profiles: [ "run" ]
+    image: authorization-service
+    container_name: authorization_service
+    restart: unless-stopped
+    network_mode: host
+    command: --spring.config.location=file:src/main/resources/application.yml

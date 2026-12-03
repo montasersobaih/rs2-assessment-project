@@ -1,0 +1,21 @@
+package com.rs2.service.authorization;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * <p><b>Project:</b> rs2-assessment-project</p>
+ *
+ * @author Montaser Jamal
+ * @email montaser.jjs@proton.me
+ * @created 02-12-2026
+ * @since 1.0.0
+ */
+
+@SpringBootApplication
+public class AuthorizationServiceApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(AuthorizationServiceApplication.class);
+    }
+}

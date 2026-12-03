@@ -1,0 +1,21 @@
+# Excluded everything starting from root project
+**
+**/**
+
+# Included the necessary root project files and directories
+!.mvn/
+!.mvn/**
+!mvnw
+!pom.xml
+
+# Included submodule files
+!common-core/
+!common-core/src/
+!common-core/src/**
+!common-core/pom.xml
+
+!authorization-service/
+!authorization-service/src/
+!authorization-service/src/**
+!authorization-service/Dockerfile.dockerignore
+!authorization-service/pom.xml
