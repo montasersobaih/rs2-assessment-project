@@ -12,6 +12,7 @@
     </parent>
 
     <artifactId>authorization-service</artifactId>
+    <packaging>jar</packaging>
 
     <build>
         <plugins>
@@ -26,6 +27,14 @@
     </build>
 
     <dependencies>
+        <dependency>
+            <groupId>com.rs2.service</groupId>
+            <artifactId>common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
