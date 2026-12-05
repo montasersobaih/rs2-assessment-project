@@ -1,5 +1,8 @@
 package com.rs2.service.core.exception.handler;
 
+import com.rs2.service.core.exception.BaseException;
+import com.rs2.service.core.exception.ParameterizedBaseException;
+import com.rs2.service.core.exception.technical.ParameterizedTechnicalException;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
@@ -27,6 +30,19 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
 
     public RestControllerExceptionHandler(MessageSource messageSource) {
         super(messageSource);
+    }
+
+    @ExceptionHandler(ParameterizedBaseException.class)
+    private RestResponse<?> handle(ParameterizedBaseException exception) {
+        var message = super.translateMessage(exception.getMessage());
+        log.error("Exception: {}", message.formatted(exception.getValues()));
+        return error(new TechnicalException());
+    }
+
+    @ExceptionHandler(BaseException.class)
+    private RestResponse<?> handle(BaseException exception) {
+        log.error("Exception: {}", super.translateMessage(exception.getMessage()));
+        return error(exception);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
