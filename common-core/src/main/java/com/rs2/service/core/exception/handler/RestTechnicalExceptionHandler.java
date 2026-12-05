@@ -1,6 +1,7 @@
 package com.rs2.service.core.exception.handler;
 
 import com.rs2.service.core.exception.technical.CQRSHandlerNotFoundException;
+import com.rs2.service.core.exception.technical.ParameterizedTechnicalException;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,16 +25,16 @@ public final class RestTechnicalExceptionHandler extends RestBaseExceptionHandle
         super(messageSource);
     }
 
-    @ExceptionHandler(CQRSHandlerNotFoundException.class)
-    private RestResponse<?> handle(CQRSHandlerNotFoundException exception) {
+    @ExceptionHandler(ParameterizedTechnicalException.class)
+    private RestResponse<?> handle(ParameterizedTechnicalException exception) {
         var message = super.translateMessage(exception.getMessage());
-        log.error("CQRS handler not found: {}", message.formatted(exception.getHandlerName()));
+        log.error("Technical exception: {}", message.formatted(exception.getValues()));
         return error(new TechnicalException());
     }
 
     @ExceptionHandler(TechnicalException.class)
     private RestResponse<?> handle(TechnicalException exception) {
-        log.warn("Technical exception: {}", super.translateMessage(exception.getMessage()));
+        log.error("Technical exception: {}", super.translateMessage(exception.getMessage()));
         return error(exception);
     }
 }
