@@ -7,12 +7,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * <p><b>Project:</b> rs2-assessment-project</p>
  *
  * @author Montaser Jamal
- * @email montaser.jjs@proton.me
  * @created 02-12-2026
  * @since 1.0.0
  */
 
-@SpringBootApplication
+@SpringBootApplication(scanBasePackages = "com.rs2.service")
 public class AuthorizationServiceApplication {
 
     public static void main(String[] args) {
