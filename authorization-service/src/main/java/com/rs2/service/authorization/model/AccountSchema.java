@@ -11,6 +11,8 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.beanutils.BeanUtils;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.jdk.StringDeserializer;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -20,9 +22,16 @@ import org.apache.commons.beanutils.BeanUtils;
  * @since 1.0.0
  */
 
+interface AccountSchemaPropertyDeserialization {
+
+    @JsonDeserialize(
+            using = StringDeserializer.class)
+    String getPassword();
+}
+
 @Data
 @NoArgsConstructor
-public abstract class AccountSchema implements Serializable {
+public abstract class AccountSchema implements AccountSchemaPropertyDeserialization, Serializable {
 
     private UUID id;
 
