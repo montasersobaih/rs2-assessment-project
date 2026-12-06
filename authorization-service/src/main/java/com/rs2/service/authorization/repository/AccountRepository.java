@@ -16,7 +16,6 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -56,7 +55,7 @@ public class AccountRepository {
             var property = root.<Instant>get("createdAt");
             var from = creationDateRange.from();
             var to = creationDateRange.to();
-            if(Objects.nonNull(from) && Objects.nonNull(to)) {
+            if (Objects.nonNull(from) && Objects.nonNull(to)) {
                 conditions.add(cBuilder.between(property, from, to));
             } else if (Objects.nonNull(from)) {
                 conditions.add(cBuilder.greaterThanOrEqualTo(property, from));
@@ -107,7 +106,7 @@ public class AccountRepository {
     }
 
     @Transactional
-    public Boolean removeBy(String propertyName, String propertyValue) {
+    public Boolean removeBy(String propertyName, Object propertyValue) {
         var cDelete = cBuilder.createCriteriaDelete(AccountEntity.class);
         var root = cDelete.from(AccountEntity.class);
 
