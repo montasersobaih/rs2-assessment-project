@@ -15,12 +15,7 @@ spring:
       hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
   sql:
     init:
-      data-locations: datasource/initial-data.sql
-  security:
-    jwt:
-      secret: ${JWT_SIGNING_SECRET}
-      access-token-validity-in-seconds:  900
-      refresh-token-validity-in-seconds: 1440
+      schema-locations: datasource/init.sql
 logging:
   level:
     root: info
