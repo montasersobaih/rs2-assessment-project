@@ -63,9 +63,7 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
     private RestResponse<?> handle(MethodArgumentNotValidException exception) {
         var reasons = exception.getFieldErrors()
                 .stream()
-                .map(FieldError::getDefaultMessage)
-                .filter(Objects::nonNull)
-                .map(this::translateMessage)
+                .map(field -> "%s value %s".formatted(field.getField(), field.getDefaultMessage()))
                 .toList();
 
         log.warn("MethodArgumentNotReadableException: {}", exception.getMessage());
