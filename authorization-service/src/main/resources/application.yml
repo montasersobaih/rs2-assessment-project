@@ -15,7 +15,7 @@ spring:
       hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
   sql:
     init:
-      schema-locations: datasource/init.sql
+      data-locations: datasource/initial-data.sql
 logging:
   level:
     root: info
