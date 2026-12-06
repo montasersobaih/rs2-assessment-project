@@ -2,6 +2,7 @@ package com.rs2.service.authorization.model;
 
 import com.rs2.service.authorization.utilities.validation.group.PatchValidation;
 import com.rs2.service.authorization.utilities.validation.group.PostValidation;
+import com.rs2.service.authorization.utilities.validation.group.RegisterValidation;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -41,26 +42,26 @@ interface AccountSchemaValidation extends AccountSchemaPropertyDeserialization {
     UUID getId();
 
     @NotNull(
-            groups = PostValidation.class)
+            groups = {PostValidation.class, RegisterValidation.class})
     @NotEmpty(
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
     @Pattern(
-            groups = {PostValidation.class, PatchValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
             regexp = "[a-z]+")
     @Size(
-            groups = {PostValidation.class, PatchValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
             max = 20,
             message = "exception.validation.size.max")
     String getUsername();
 
     @NotNull(
-            groups = PostValidation.class)
+            groups = {PostValidation.class, RegisterValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
     @Size(
-            groups = {PostValidation.class, PatchValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
             min = 8,
             message = "exception.validation.size.min")
     String getPassword();
