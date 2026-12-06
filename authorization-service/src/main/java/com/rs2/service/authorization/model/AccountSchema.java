@@ -46,8 +46,6 @@ public abstract class AccountSchema implements AccountSchemaPropertyDeserializat
 
     private Instant createdAt;
 
-    private Instant activatedAt;
-
     private Instant updatedAt;
 
     protected AccountSchema(UUID id, String username, Role role, Instant createdAt) {

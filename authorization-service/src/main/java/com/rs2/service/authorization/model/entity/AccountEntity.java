@@ -28,7 +28,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 @Table(name = "account",
         indexes = {
                 @Index(name = "unique_username_idx", columnList = "username", unique = true),
-                @Index(name = "activated_idx", columnList = "activated")
+                @Index(name = "activated_idx", columnList = "activated"),
+                @Index(name = "created_at_idx", columnList = "created_at")
         }
 )
 @Entity(name = "account")
@@ -75,12 +76,6 @@ public final class AccountEntity extends AccountSchema {
     @Column(name = "created_at", nullable = false, updatable = false)
     public Instant getCreatedAt() {
         return super.getCreatedAt();
-    }
-
-    @Override
-    @Column(name = "activated_at")
-    public Instant getActivatedAt() {
-        return super.getActivatedAt();
     }
 
     @Override
