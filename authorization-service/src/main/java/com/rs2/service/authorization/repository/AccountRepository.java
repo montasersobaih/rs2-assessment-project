@@ -80,7 +80,7 @@ public class AccountRepository {
         return new PageImpl<>(accounts, pageable, totalAccounts);
     }
 
-    public AccountEntity findBy(String propertyName, String propertyValue, boolean bypassActivation) {
+    public AccountEntity findBy(String propertyName, Object propertyValue, boolean bypassActivation) {
         try {
             var query = cBuilder.createQuery(AccountEntity.class);
             var root = query.from(AccountEntity.class);

@@ -1,19 +1,21 @@
 package com.rs2.service.authorization.model.entity;
 
+import com.rs2.service.authorization.listener.entity.AccountEntityListener;
 import com.rs2.service.authorization.model.AccountSchema;
 import com.rs2.service.authorization.model.Role;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 
 /**
@@ -33,6 +35,7 @@ import org.springframework.data.annotation.LastModifiedDate;
         }
 )
 @Entity(name = "account")
+@EntityListeners(AccountEntityListener.class)
 public final class AccountEntity extends AccountSchema {
 
     public AccountEntity(UUID id, String username, Role role, Instant createdAt) {
@@ -42,6 +45,7 @@ public final class AccountEntity extends AccountSchema {
     @Id
     @Override
     @GeneratedValue
+    @Column(updatable = false)
     public UUID getId() {
         return super.getId();
     }

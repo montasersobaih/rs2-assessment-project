@@ -1,6 +1,13 @@
 package com.rs2.service.authorization.model;
 
+import com.rs2.service.authorization.utilities.validation.group.PatchValidation;
+import com.rs2.service.authorization.utilities.validation.group.PostValidation;
 import com.rs2.service.core.exception.technical.TechnicalException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
@@ -29,9 +36,47 @@ interface AccountSchemaPropertyDeserialization {
     String getPassword();
 }
 
+interface AccountSchemaValidation extends AccountSchemaPropertyDeserialization {
+
+    UUID getId();
+
+    @NotNull(
+            groups = PostValidation.class)
+    @NotEmpty(
+            groups = {PostValidation.class, PatchValidation.class})
+    @NotBlank(
+            groups = {PostValidation.class, PatchValidation.class})
+    @Pattern(
+            groups = {PostValidation.class, PatchValidation.class},
+            regexp = "[a-z]+")
+    @Size(
+            groups = {PostValidation.class, PatchValidation.class},
+            max = 20,
+            message = "exception.validation.size.max")
+    String getUsername();
+
+    @NotNull(
+            groups = PostValidation.class)
+    @NotBlank(
+            groups = {PostValidation.class, PatchValidation.class})
+    @Size(
+            groups = {PostValidation.class, PatchValidation.class},
+            min = 8,
+            message = "exception.validation.size.min")
+    String getPassword();
+
+    @NotNull(
+            groups = PostValidation.class)
+    Boolean isActivated();
+
+    @NotNull(
+            groups = PostValidation.class)
+    Role getRole();
+}
+
 @Data
 @NoArgsConstructor
-public abstract class AccountSchema implements AccountSchemaPropertyDeserialization, Serializable {
+public abstract class AccountSchema implements AccountSchemaValidation, Serializable {
 
     private UUID id;
 
@@ -63,6 +108,7 @@ public abstract class AccountSchema implements AccountSchemaPropertyDeserializat
         }
     }
 
+    @Override
     public Boolean isActivated() {
         return Optional.ofNullable(activated).orElse(false);
     }
