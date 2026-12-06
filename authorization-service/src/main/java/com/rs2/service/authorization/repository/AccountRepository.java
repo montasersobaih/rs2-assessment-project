@@ -76,8 +76,8 @@ public class AccountRepository {
         typedQuery.setMaxResults(pageable.getPageSize());
 
         var accounts = typedQuery.getResultList();
-        var totalPages = entityManager.createQuery("SELECT COUNT(a) FROM account a", Integer.class).getSingleResult();
-        return new PageImpl<>(accounts, pageable, totalPages);
+        var totalAccounts = (Long) entityManager.createQuery("SELECT COUNT(a) FROM account a").getSingleResult();
+        return new PageImpl<>(accounts, pageable, totalAccounts);
     }
 
     public AccountEntity findBy(String propertyName, String propertyValue, boolean bypassActivation) {
