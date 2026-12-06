@@ -2,15 +2,12 @@ package com.rs2.service.core.exception.handler;
 
 import com.rs2.service.core.exception.BaseException;
 import com.rs2.service.core.exception.ParameterizedBaseException;
-import com.rs2.service.core.exception.technical.ParameterizedTechnicalException;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
-import java.util.Objects;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;

@@ -1,6 +1,5 @@
 package com.rs2.service.core.exception.handler;
 
-import com.rs2.service.core.exception.technical.CQRSHandlerNotFoundException;
 import com.rs2.service.core.exception.technical.ParameterizedTechnicalException;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestResponse;
