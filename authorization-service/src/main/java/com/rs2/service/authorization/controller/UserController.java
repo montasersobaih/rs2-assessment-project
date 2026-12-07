@@ -1,7 +1,9 @@
 package com.rs2.service.authorization.controller;
 
 import com.rs2.service.authorization.model.dto.user.request.ActivateUserCommand;
+import com.rs2.service.authorization.model.dto.user.request.LoginUserCommand;
 import com.rs2.service.authorization.model.dto.user.request.RegisterUserCommand;
+import com.rs2.service.authorization.model.dto.user.response.LoginUserResponse;
 import com.rs2.service.authorization.model.dto.user.response.RegisterUserResponse;
 import com.rs2.service.authorization.utilities.validation.group.UserValidation;
 import com.rs2.service.core.cqrs.CommandExecutor;
@@ -103,9 +105,9 @@ public class UserController implements UserControllerDocumentation {
     @PostMapping(
             path = "/login",
             consumes = MediaType.APPLICATION_JSON_VALUE)
-    public RestResponse<RegisterUserResponse> loginUser(
+    public RestResponse<LoginUserResponse> loginUser(
             @Validated(UserValidation.class)
-            @RequestBody RegisterUserCommand command) {
+            @RequestBody LoginUserCommand command) {
         var response = cExecutor.execute(command);
         return new RestResponse<>(response);
     }

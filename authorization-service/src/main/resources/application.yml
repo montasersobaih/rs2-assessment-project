@@ -18,6 +18,11 @@ spring:
     init:
       mode: always
       data-locations: classpath:datasource/initial-data.sql
+  security:
+    jwt:
+      secret: ${JWT_KEY_SECRET}
+      access-token-validity-in-seconds:  900
+      refresh-token-validity-in-seconds: 1440
 logging:
   level:
     root: error
