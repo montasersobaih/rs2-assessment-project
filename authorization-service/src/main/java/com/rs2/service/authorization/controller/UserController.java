@@ -3,7 +3,7 @@ package com.rs2.service.authorization.controller;
 import com.rs2.service.authorization.model.dto.user.request.ActivateUserCommand;
 import com.rs2.service.authorization.model.dto.user.request.RegisterUserCommand;
 import com.rs2.service.authorization.model.dto.user.response.RegisterUserResponse;
-import com.rs2.service.authorization.utilities.validation.group.RegisterValidation;
+import com.rs2.service.authorization.utilities.validation.group.UserValidation;
 import com.rs2.service.core.cqrs.CommandExecutor;
 import com.rs2.service.core.rest.dto.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -85,7 +85,7 @@ public class UserController implements UserControllerDocumentation {
             path = "/registration",
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public RestResponse<RegisterUserResponse> registerUser(
-            @Validated(RegisterValidation.class)
+            @Validated(UserValidation.class)
             @RequestBody RegisterUserCommand command) {
         var response = cExecutor.execute(command);
         return new RestResponse<>(response);
@@ -98,5 +98,15 @@ public class UserController implements UserControllerDocumentation {
             @RequestParam("token") String token) {
         var text = cExecutor.execute(new ActivateUserCommand(token));
         return "<h1>%s</h1>".formatted(text);
+    }
+
+    @PostMapping(
+            path = "/login",
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    public RestResponse<RegisterUserResponse> loginUser(
+            @Validated(UserValidation.class)
+            @RequestBody RegisterUserCommand command) {
+        var response = cExecutor.execute(command);
+        return new RestResponse<>(response);
     }
 }

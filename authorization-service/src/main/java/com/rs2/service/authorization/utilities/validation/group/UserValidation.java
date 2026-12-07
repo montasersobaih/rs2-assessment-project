@@ -8,4 +8,4 @@ package com.rs2.service.authorization.utilities.validation.group;
  * @since 1.0.0
  */
 
-public interface RegisterValidation {}
+public interface UserValidation {}

@@ -2,7 +2,7 @@ package com.rs2.service.authorization.model;
 
 import com.rs2.service.authorization.utilities.validation.group.PatchValidation;
 import com.rs2.service.authorization.utilities.validation.group.PostValidation;
-import com.rs2.service.authorization.utilities.validation.group.RegisterValidation;
+import com.rs2.service.authorization.utilities.validation.group.UserValidation;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -42,26 +42,26 @@ interface AccountSchemaValidation extends AccountSchemaPropertyDeserialization {
     UUID getId();
 
     @NotNull(
-            groups = {PostValidation.class, RegisterValidation.class})
+            groups = {PostValidation.class, UserValidation.class})
     @NotEmpty(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
     @Pattern(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
             regexp = "[a-z]+")
     @Size(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
             max = 20,
             message = "exception.validation.size.max")
     String getUsername();
 
     @NotNull(
-            groups = {PostValidation.class, RegisterValidation.class})
+            groups = {PostValidation.class, UserValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class})
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
     @Size(
-            groups = {PostValidation.class, PatchValidation.class, RegisterValidation.class},
+            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
             min = 8,
             message = "exception.validation.size.min")
     String getPassword();
