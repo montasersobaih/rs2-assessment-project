@@ -82,7 +82,7 @@ public class UserController implements UserControllerDocumentation {
     }
 
     @PostMapping(
-            path = "/resigration",
+            path = "/registration",
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public RestResponse<RegisterUserResponse> registerUser(
             @Validated(RegisterValidation.class)
