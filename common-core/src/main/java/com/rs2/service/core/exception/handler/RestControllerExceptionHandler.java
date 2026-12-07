@@ -6,6 +6,7 @@ import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,8 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
 
     @ExceptionHandler(ParameterizedBaseException.class)
     private RestResponse<?> handle(ParameterizedBaseException exception) {
+        Optional.ofNullable(exception.getCause()).ifPresent(Throwable::printStackTrace);
+
         var tMessage = super.translateMessage(exception.getMessage());
         var fMessage = tMessage.formatted(exception.getValues());
         log.error("Exception: {}", fMessage);
@@ -42,7 +45,10 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
 
     @ExceptionHandler(BaseException.class)
     private RestResponse<?> handle(BaseException exception) {
-        log.error("Exception: {}", super.translateMessage(exception.getMessage()));
+        Optional.ofNullable(exception.getCause()).ifPresent(Throwable::printStackTrace);
+
+        var tMessage = super.translateMessage(exception.getMessage());
+        log.error("Exception: {}", tMessage);
         return error(exception);
     }
 
