@@ -1,5 +1,8 @@
 package com.rs2.service.transactionledger;
 
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
  *
@@ -8,9 +11,10 @@ package com.rs2.service.transactionledger;
  * @since 1.0.0
  */
 
-public final class TransactionLedgerServiceApplication {
+@SpringBootApplication(scanBasePackages = "com.rs2.service")
+public class TransactionLedgerServiceApplication {
 
     public static void main(String[] args) {
-
+        SpringApplication.run(TransactionLedgerServiceApplication.class);
     }
 }
