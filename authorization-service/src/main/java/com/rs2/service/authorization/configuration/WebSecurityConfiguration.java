@@ -3,11 +3,7 @@ package com.rs2.service.authorization.configuration;
 import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.context.JwtContextHolder;
 import com.rs2.service.authorization.service.UserDetailsService;
-import jakarta.annotation.PostConstruct;
-import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,7 +21,6 @@ import org.springframework.security.config.annotation.web.configurers.HttpBasicC
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.validation.annotation.Validated;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
