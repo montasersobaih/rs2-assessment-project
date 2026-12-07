@@ -13,6 +13,7 @@
 !mvnw.cmd
 !pom.xml
 !README.md
+!rs2-assessment-project.postman_collection.json
 
 # Included modules
 !common-core/
