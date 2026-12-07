@@ -2,11 +2,13 @@ package com.rs2.service.authorization.exception.translator;
 
 import com.rs2.service.authorization.exception.UsernameIsAlreadyTakenException;
 import com.rs2.service.core.exception.BaseException;
+import com.rs2.service.core.exception.datasource.DuplicateEntryException;
 import com.rs2.service.core.exception.datasource.RecordNotFoundException;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import jakarta.persistence.NoResultException;
 import java.sql.SQLException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -25,8 +27,10 @@ public final class ExceptionTranslator {
             var cause = daex.getRootCause();
 
             if (cause instanceof SQLException sqlex) {
-                if (sqlex.getMessage().contains("duplicate key")) {
-
+                var message = sqlex.getMessage();
+                if (message.contains("duplicate key")) {
+                    message = message.replaceAll("ERROR:\\s*|\\R\\s*Detail", "");
+                    exception = new DuplicateEntryException(message);
                 }
             } else if (cause instanceof NoResultException) {
                 exception = new RecordNotFoundException();
