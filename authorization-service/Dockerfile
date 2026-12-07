@@ -26,8 +26,6 @@ RUN java -Djarmode=tools -jar application.jar extract --layers --destination ./e
 # Stage 3: runtime
 FROM eclipse-temurin:21-jre AS runtime
 
-ENV APPLICATION_FILE_NAME=${APPLICATION_FILE_NAME}
-
 WORKDIR /var/app
 
 COPY --from=extraction /root/extracted/dependencies/            .
