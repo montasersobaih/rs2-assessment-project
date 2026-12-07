@@ -17,5 +17,6 @@ import org.springframework.validation.annotation.Validated;
 public record JwtProperties(
         @NotNull String secret,
         @NotNull Integer accessTokenValidityInSeconds,
-        @NotNull Integer refreshTokenValidityInSeconds
+        @NotNull Integer refreshTokenValidityInSeconds,
+        @NotNull String tokenVerifyUrl
 ) {}

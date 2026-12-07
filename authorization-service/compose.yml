@@ -9,6 +9,6 @@ services:
     profiles: [ "run" ]
     image: authorization-service
     container_name: authorization_service
-    restart: unless-stopped
+    # restart: unless-stopped
     network_mode: host
-    command: --spring.config.location=file:src/main/resources/application.yml
+    command: --spring.profiles.active=dev

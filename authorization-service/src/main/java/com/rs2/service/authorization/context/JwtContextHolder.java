@@ -26,6 +26,10 @@ public final class JwtContextHolder {
         JwtContextHolder.properties = properties;
     }
 
+    public static JwtProperties getProperties() {
+        return JwtContextHolder.getProperties();
+    }
+
     public static SecretKey getSecretKey() {
         return secretKey;
     }
@@ -36,5 +40,9 @@ public final class JwtContextHolder {
 
     public static int getRefreshTokenValidityInSeconds() {
         return properties.refreshTokenValidityInSeconds();
+    }
+
+    public static String getTokenVerifyUrl() {
+        return properties.tokenVerifyUrl();
     }
 }

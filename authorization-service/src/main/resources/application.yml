@@ -23,6 +23,7 @@ spring:
       secret: ${JWT_KEY_SECRET}
       access-token-validity-in-seconds:  900
       refresh-token-validity-in-seconds: 1440
+      token-verify-url: http://localhost:${server.port}/v1/token/verify
 logging:
   level:
     root: error

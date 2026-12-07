@@ -2,6 +2,7 @@ package com.rs2.service.authorization.configuration;
 
 import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.context.JwtContextHolder;
+import com.rs2.service.authorization.filter.JwtVerificationFilter;
 import com.rs2.service.authorization.service.UserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,6 +22,9 @@ import org.springframework.security.config.annotation.web.configurers.HttpBasicC
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -57,7 +61,7 @@ class WebSecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http, AuthenticationProvider aProvider, UserDetailsService uService) {
+            HttpSecurity http, AuthenticationProvider aProvider, RestClient.Builder builder, JsonMapper mapper) {
         return http
                 .csrf(CsrfConfigurer::disable)
                 .cors(CorsConfigurer::disable)
@@ -65,7 +69,7 @@ class WebSecurityConfiguration {
                 .httpBasic(HttpBasicConfigurer::disable)
                 .authenticationProvider(aProvider)
                 .sessionManagement(configurer -> configurer.sessionCreationPolicy(STATELESS))
-                // .addFilterBefore(new JWTExtractorFilter(uService), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtVerificationFilter(builder, mapper), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(request -> {
                     request.requestMatchers(
                             "/swagger-ui.html",

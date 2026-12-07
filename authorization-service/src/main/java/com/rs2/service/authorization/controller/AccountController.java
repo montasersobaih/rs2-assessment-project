@@ -20,9 +20,11 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.security.RolesAllowed;
 import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
@@ -114,8 +116,12 @@ interface AccountControllerDocumentation {
 
 @Validated
 @RestController
+@RolesAllowed({"SUPER_ADMIN"})
 @ResponseStatus(HttpStatus.OK)
-@RequestMapping(path = "/v1/accounts", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(
+        path = "/v1/accounts",
+        headers = HttpHeaders.AUTHORIZATION,
+        produces = MediaType.APPLICATION_JSON_VALUE)
 public class AccountController implements AccountControllerDocumentation {
 
     private final CommandExecutor cExecutor;

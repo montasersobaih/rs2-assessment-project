@@ -17,5 +17,4 @@
 !authorization-service/
 !authorization-service/src/
 !authorization-service/src/**
-!authorization-service/Dockerfile.dockerignore
 !authorization-service/pom.xml
