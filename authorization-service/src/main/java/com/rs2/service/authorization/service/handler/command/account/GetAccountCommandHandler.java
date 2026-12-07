@@ -1,5 +1,6 @@
 package com.rs2.service.authorization.service.handler.command.account;
 
+import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.dto.account.request.GetAccountCommand;
 import com.rs2.service.authorization.model.dto.account.response.GetAccountResponse;
 import com.rs2.service.authorization.repository.AccountRepository;
@@ -26,14 +27,18 @@ public final class GetAccountCommandHandler implements CommandHandler<GetAccount
     @Override
     public GetAccountResponse handle(GetAccountCommand command) {
         // return repository.findBy("id", command.id(), true).mapTo(GetAccountResponse.class);
-        var entity = repository.findBy("id", command.id(), true);
-        return new GetAccountResponse() {{
-            setId(entity.getId());
-            setUsername(entity.getUsername());
-            setActivated(entity.isActivated());
-            setRole(entity.getRole());
-            setCreatedAt(entity.getCreatedAt());
-            setUpdatedAt(entity.getUpdatedAt());
-        }};
+        try {
+            var entity = repository.findBy("id", command.id(), true);
+            return new GetAccountResponse() {{
+                setId(entity.getId());
+                setUsername(entity.getUsername());
+                setActivated(entity.isActivated());
+                setRole(entity.getRole());
+                setCreatedAt(entity.getCreatedAt());
+                setUpdatedAt(entity.getUpdatedAt());
+            }};
+        } catch (RuntimeException ex) {
+            throw ExceptionTranslator.translate(ex);
+        }
     }
 }

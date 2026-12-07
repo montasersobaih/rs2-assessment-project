@@ -2,10 +2,8 @@ package com.rs2.service.authorization.repository;
 
 import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.repository.criteria.AccountSearchCriteria;
-import com.rs2.service.core.exception.technical.TechnicalException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.PersistenceException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
@@ -80,23 +78,19 @@ public class AccountRepository {
     }
 
     public AccountEntity findBy(String propertyName, Object propertyValue, boolean bypassActivation) {
-        try {
-            var query = cBuilder.createQuery(AccountEntity.class);
-            var root = query.from(AccountEntity.class);
+        var query = cBuilder.createQuery(AccountEntity.class);
+        var root = query.from(AccountEntity.class);
 
-            var where = new ArrayList<Predicate>();
-            where.add(cBuilder.equal(root.get(propertyName), propertyValue));
+        var where = new ArrayList<Predicate>();
+        where.add(cBuilder.equal(root.get(propertyName), propertyValue));
 
-            if (!bypassActivation) {
-                where.add(cBuilder.isTrue(root.get("activated")));
-            }
-
-            query.select(root).where(where);
-
-            return entityManager.createQuery(query).getSingleResult();
-        } catch (PersistenceException exception) {
-            throw new TechnicalException(exception);
+        if (!bypassActivation) {
+            where.add(cBuilder.isTrue(root.get("activated")));
         }
+
+        query.select(root).where(where);
+
+        return entityManager.createQuery(query).getSingleResult();
     }
 
     @Transactional

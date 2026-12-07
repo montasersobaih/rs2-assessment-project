@@ -1,9 +1,12 @@
 package com.rs2.service.authorization.service.handler.command.account;
 
+import com.rs2.service.authorization.exception.UsernameIsAlreadyTakenException;
+import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.dto.account.request.PostAccountCommand;
 import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.repository.AccountRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
+import com.rs2.service.core.exception.datasource.DuplicateEntryException;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,17 @@ public final class PostAccountCommandHandler implements CommandHandler<PostAccou
         var entity = command.mapTo(AccountEntity.class);
         var encryptedPassword = pEncoder.encode(entity.getPassword());
         entity.setPassword(encryptedPassword);
-        return repository.save(entity);
+
+        try {
+            return repository.save(entity);
+        } catch (RuntimeException ex) {
+            var tException = ExceptionTranslator.translate(ex);
+
+            if (tException instanceof DuplicateEntryException) {
+                tException = new UsernameIsAlreadyTakenException();
+            }
+
+            throw tException;
+        }
     }
 }
