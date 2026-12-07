@@ -15,3 +15,5 @@
 # Included modules
 !common-core/
 !common-core/**
+!authorization-service/
+!authorization-service/**

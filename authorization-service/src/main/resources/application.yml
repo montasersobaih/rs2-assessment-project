@@ -1,0 +1,33 @@
+server:
+  port: 9000
+spring:
+  application:
+    name: authorization-service
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:datasource/initial-data.sql
+  security:
+    jwt:
+      secret: ${JWT_KEY_SECRET}
+      access-token-validity-in-seconds:  900
+      refresh-token-validity-in-seconds: 1440
+      token-verify-url: http://localhost:${server.port}/v1/token/verify
+logging:
+  level:
+    root: error
+springdoc:
+  swagger-ui:
+    display-request-duration: true
+    persist-authorization: true
