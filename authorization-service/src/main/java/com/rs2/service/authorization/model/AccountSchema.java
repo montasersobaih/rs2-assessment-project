@@ -1,8 +1,8 @@
 package com.rs2.service.authorization.model;
 
-import com.rs2.service.authorization.utilities.validation.group.PatchValidation;
-import com.rs2.service.authorization.utilities.validation.group.PostValidation;
-import com.rs2.service.authorization.utilities.validation.group.UserValidation;
+import com.rs2.service.authorization.validation.group.PatchValidation;
+import com.rs2.service.authorization.validation.group.PostValidation;
+import com.rs2.service.authorization.validation.group.UserValidation;
 import com.rs2.service.core.exception.technical.TechnicalException;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

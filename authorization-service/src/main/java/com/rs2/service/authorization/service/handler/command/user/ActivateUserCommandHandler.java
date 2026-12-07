@@ -1,19 +1,13 @@
 package com.rs2.service.authorization.service.handler.command.user;
 
-import com.rs2.service.authorization.exception.InvalidTokenException;
-import com.rs2.service.authorization.exception.UserAlreadyActivatedException;
 import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.TokenType;
 import com.rs2.service.authorization.model.dto.user.request.ActivateUserCommand;
 import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.BaseException;
 import com.rs2.service.core.exception.datasource.RecordNotFoundException;
-import com.rs2.service.core.exception.technical.TechnicalException;
-import jakarta.persistence.NoResultException;
 import jakarta.transaction.Transactional;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 /**

@@ -5,7 +5,7 @@ import com.rs2.service.authorization.model.dto.user.request.LoginUserCommand;
 import com.rs2.service.authorization.model.dto.user.request.RegisterUserCommand;
 import com.rs2.service.authorization.model.dto.user.response.LoginUserResponse;
 import com.rs2.service.authorization.model.dto.user.response.RegisterUserResponse;
-import com.rs2.service.authorization.utilities.validation.group.UserValidation;
+import com.rs2.service.authorization.validation.group.UserValidation;
 import com.rs2.service.core.cqrs.CommandExecutor;
 import com.rs2.service.core.rest.dto.RestResponse;
 import io.swagger.v3.oas.annotations.Operation;

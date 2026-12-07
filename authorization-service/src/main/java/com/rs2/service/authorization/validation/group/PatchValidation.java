@@ -1,4 +1,4 @@
-package com.rs2.service.authorization.utilities.validation.group;
+package com.rs2.service.authorization.validation.group;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -8,4 +8,4 @@ package com.rs2.service.authorization.utilities.validation.group;
  * @since 1.0.0
  */
 
-public interface PostValidation {}
+public interface PatchValidation {}

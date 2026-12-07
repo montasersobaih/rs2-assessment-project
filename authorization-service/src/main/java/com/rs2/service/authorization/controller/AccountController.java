@@ -8,8 +8,8 @@ import com.rs2.service.authorization.model.dto.account.request.PostAccountComman
 import com.rs2.service.authorization.model.dto.account.response.GetAccountResponse;
 import com.rs2.service.authorization.model.dto.account.response.GetAccountsResponse;
 import com.rs2.service.authorization.model.dto.account.response.PostAccountResponse;
-import com.rs2.service.authorization.utilities.validation.group.PatchValidation;
-import com.rs2.service.authorization.utilities.validation.group.PostValidation;
+import com.rs2.service.authorization.validation.group.PatchValidation;
+import com.rs2.service.authorization.validation.group.PostValidation;
 import com.rs2.service.core.cqrs.CommandExecutor;
 import com.rs2.service.core.rest.dto.RestMetadata;
 import com.rs2.service.core.rest.dto.RestResponse;
