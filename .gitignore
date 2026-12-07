@@ -17,3 +17,5 @@
 !common-core/**
 !authorization-service/
 !authorization-service/**
+!transaction-ledger-service/
+!transaction-ledger-service/**

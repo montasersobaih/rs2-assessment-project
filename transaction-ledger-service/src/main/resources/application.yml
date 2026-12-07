@@ -1,0 +1,26 @@
+server:
+  port: 9010
+spring:
+  application:
+    name: transaction-ledger-service
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+  security:
+    jwt:
+      token-verify-url: http://${AUTHORIZATION_SERVICE_HOST}:${AUTHORIZATION_SERVICE_PORT}/v1/token/verify
+logging:
+  level:
+    root: error
+springdoc:
+  swagger-ui:
+    display-request-duration: true
+    persist-authorization: true

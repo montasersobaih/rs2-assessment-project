@@ -13,6 +13,7 @@
     <modules>
         <module>common-core</module>
         <module>authorization-service</module>
+        <module>transaction-ledger-service</module>
     </modules>
 
     <properties>

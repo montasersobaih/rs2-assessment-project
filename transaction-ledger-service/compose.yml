@@ -1,0 +1,14 @@
+services:
+  transaction-service-build:
+    profiles: [ "build" ]
+    image: transaction-service
+    build:
+      context: .
+      dockerfile: Dockerfile
+  transaction-service:
+    profiles: [ "run" ]
+    image: transaction-service
+    container_name: transaction_service
+    # restart: unless-stopped
+    network_mode: host
+    command: --spring.profiles.active=dev

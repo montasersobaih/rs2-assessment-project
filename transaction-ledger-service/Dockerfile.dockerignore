@@ -1,0 +1,21 @@
+# Excluded everything starting from root project
+**
+**/**
+
+# Included the necessary root project files and directories
+!.mvn/
+!.mvn/**
+!mvnw
+!pom.xml
+
+# Included submodule files
+!common-core/
+!common-core/src/
+!common-core/src/**
+!common-core/pom.xml
+
+!transaction-ledger-service/
+!transaction-ledger-service/src/
+!transaction-ledger-service/src/**
+!transaction-ledger-service/Dockerfile.dockerignore
+!transaction-ledger-service/pom.xml
