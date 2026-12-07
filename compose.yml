@@ -1,0 +1,59 @@
+networks:
+  postgres-network:
+    name: network.database.relation.postgresql
+    driver: bridge
+---
+services:
+  postgres-service:
+    image: postgres:18.3
+    container_name: postgres-18.3
+    # restart: unless-stopped
+    networks:
+      - postgres-network
+    ports:
+     - "0.0.0.0:58100:5432"
+#    volumes:
+#      - type: bind
+#        source: ~/path/to/init-scripts
+#        target: /docker-entrypoint-initdb.d
+#        read_only: true
+    environment:
+      POSTGRES_USER: rs2
+      POSTGRES_PASSWORD: Anything
+      POSTGRES_DB: rs2_database
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3k"
+        max-file: "1"
+  # --- pgadmin web ui ---
+  pgadmin-service:
+    image: dpage/pgadmin4:9.18.0
+    container_name: pgadmin-9.18.0
+    # restart: unless-stopped
+    depends_on:
+      - postgres-service
+    networks:
+      - postgres-network
+    ports:
+     - "0.0.0.0:15000:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: Anything
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3k"
+        max-file: "1"

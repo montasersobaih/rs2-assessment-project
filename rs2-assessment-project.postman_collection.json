@@ -1,0 +1,537 @@
+{
+  "info": {
+    "_postman_id": "3a253c69-2125-4899-9e4e-de9033ddd5f0",
+    "name": "rs2-assessment-project",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53606774",
+    "_collection_link": "https://go.postman.co/collection/53606774-3a253c69-2125-4899-9e4e-de9033ddd5f0?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "manage-accounts",
+      "item": [
+        {
+          "name": "v1",
+          "item": [
+            {
+              "name": "accounts",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{authorization-service}}/v1/accounts",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "accounts"
+                  ],
+                  "query": [
+                    {
+                      "key": "createdFrom",
+                      "value": "2025-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "createdTo",
+                      "value": "2025-05-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageNumber",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "accounts",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"montasserjamal\",\n  \"password\": \"password123\",\n  \"activated\": true,\n  \"role\": \"ADMIN\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/accounts",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "accounts"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "accounts/{id}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{authorization-service}}/v1/accounts/cffbd46d-9dd9-4042-b143-6b467bfb3558",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "accounts",
+                    "cffbd46d-9dd9-4042-b143-6b467bfb3558"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "accounts/{id}",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"montasserjamal\",\n  \"password\": \"password123\",\n  \"activated\": true,\n  \"role\": \"admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/accounts/cffbd46d-9dd9-4042-b143-6b467bfb3558",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "accounts",
+                    "cffbd46d-9dd9-4042-b143-6b467bfb3558"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "accounts/{id}",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{authorization-service}}/v1/accounts/ff7957a6-3f47-407d-b082-7062b8251448",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "accounts",
+                    "ff7957a6-3f47-407d-b082-7062b8251448"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "user-registration",
+      "item": [
+        {
+          "name": "v1",
+          "item": [
+            {
+              "name": "/users/registration",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"typo\",\n  \"password\": \"password123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/users/registration",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "users",
+                    "registration"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/users/activation",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{authorization-service}}/v1/users/activation?token=726d703739783331526f536249305951516b33396965324151724431305f36724f7351576f6d47574d4b59",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "users",
+                    "activation"
+                  ],
+                  "query": [
+                    {
+                      "key": "token",
+                      "value": "726d703739783331526f536249305951516b33396965324151724431305f36724f7351576f6d47574d4b59"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/users/login",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"username\": \"avathomas\",\n    \"password\": \"123456789\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/users/login",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "users",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "token",
+      "item": [
+        {
+          "name": "v1",
+          "item": [
+            {
+              "name": "/token/validate",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "access_token",
+                      "value": "eyJhbGciOiJIUzM4NCJ9.eyJqdGkiOiJhMWIyYzNkNC0yMjIyLTQ0NDQtODg4OC0xMjM0NTY3ODkwMDIiLCJzdWIiOiJvbGl2aWFqb2huc29uIiwiaWF0IjoxNzk2NjY5NTY4LCJleHAiOjE3OTY2NzA0Njh9.ERiOuq2kTvHGgwSKsi29XWGaykAyHVDNSYgV1QhILhl5LHIY2ppeCaTWFlPHranD",
+                      "type": "text",
+                      "uuid": "689f6a48-e8f3-4564-b1b3-407a47e8a886"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/token/verify",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "token",
+                    "verify"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "/token/refresh",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "refresh_token",
+                      "value": "eyJhbGciOiJIUzM4NCJ9.eyJqdGkiOiJhMWIyYzNkNC04ODg4LTQ0NDQtODg4OC0xMjM0NTY3ODkwMDgiLCJzdWIiOiJhdmF0aG9tYXMiLCJpYXQiOjE3OTY2NzE2NzQsImV4cCI6MTc5NjY3MzExNH0.ieXh7YGj1BwO9uLYhNy8fmezjDnjH77O4jUbBYg4EkHjdWPZw0jBq6CIUfpd9in5",
+                      "type": "text",
+                      "uuid": "ab3aa415-ca4d-4f74-b995-3e507015cbd6"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{authorization-service}}/v1/token/refresh",
+                  "host": [
+                    "{{authorization-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "token",
+                    "refresh"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "item": [
+        {
+          "name": "v1",
+          "item": [
+            {
+              "name": "transactions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{transaction-ledger-service}}/v1/transactions",
+                  "host": [
+                    "{{transaction-ledger-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "transactions"
+                  ],
+                  "query": [
+                    {
+                      "key": "createdFrom",
+                      "value": "2025-01-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "createdTo",
+                      "value": "2025-12-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageNumber",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "transactions",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 0.1,\n  \"currency\": \"USD\",\n  \"description\": \"string\",\n  \"iban\": \"FE76SGF35324FBF56\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{transaction-ledger-service}}/v1/transactions",
+                  "host": [
+                    "{{transaction-ledger-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "transactions"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "transactions/{id}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{transaction-ledger-service}}/v1/transactions/1f363dfd-1290-4a73-8b4c-103b3a7aff1c",
+                  "host": [
+                    "{{transaction-ledger-service}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "transactions",
+                    "1f363dfd-1290-4a73-8b4c-103b3a7aff1c"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "eyJhbGciOiJIUzM4NCJ9.eyJqdGkiOiJhMWIyYzNkNC04ODg4LTQ0NDQtODg4OC0xMjM0NTY3ODkwMDgiLCJzdWIiOiJhdmF0aG9tYXMiLCJpYXQiOjE3OTY2NzI2NzIsImV4cCI6MTc5NjY3MzU3Mn0.T6PbG7xbk16oL_NrDIycHRHAFtvaScfiZgKO__Y5DmTbYTi-64J1WZ20BbRnFoMr",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "host",
+      "value": ""
+    },
+    {
+      "key": "authorization-service",
+      "value": ""
+    },
+    {
+      "key": "transaction-ledger-service",
+      "value": ""
+    }
+  ]
+}
