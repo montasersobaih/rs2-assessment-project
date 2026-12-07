@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
  * @since 1.0.0
  */
 
-public final class RecordNotFoundException extends BaseException {
+public final class RecordNotFoundException extends DataSourceException {
 
     public RecordNotFoundException() {
         super("record.not-found", HttpStatus.NOT_FOUND);
