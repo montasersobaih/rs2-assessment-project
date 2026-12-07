@@ -15,3 +15,5 @@
 # Included modules
 !common-core/
 !common-core/**
+!transaction-ledger-service/
+!transaction-ledger-service/**

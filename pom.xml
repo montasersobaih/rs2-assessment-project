@@ -12,6 +12,7 @@
 
     <modules>
         <module>common-core</module>
+        <module>transaction-ledger-service</module>
     </modules>
 
     <properties>
@@ -21,15 +22,6 @@
     </properties>
 
     <build>
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>false</filtering>
-                <excludes>
-                    <exclude>**/application*.yml</exclude>
-                </excludes>
-            </resource>
-        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>
