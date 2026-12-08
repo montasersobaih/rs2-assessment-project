@@ -6,7 +6,7 @@ import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.deser.std.StdScalarDeserializer;
 
 /**
- * <p><b>Project:</b> common-core</p>
+ * <p><b>Project:</b> rs2-assessment-project</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026

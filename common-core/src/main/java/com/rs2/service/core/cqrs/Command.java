@@ -3,7 +3,7 @@ package com.rs2.service.core.cqrs;
 import com.rs2.service.core.utilities.StringUtils;
 
 /**
- * <p><b>Project:</b> common-core</p>
+ * <p><b>Project:</b> rs2-assessment-project</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026

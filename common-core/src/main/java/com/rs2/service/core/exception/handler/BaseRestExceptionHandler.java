@@ -19,7 +19,7 @@ import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 /**
- * <p><b>Project:</b> common-core</p>
+ * <p><b>Project:</b> rs2-assessment-project</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026
