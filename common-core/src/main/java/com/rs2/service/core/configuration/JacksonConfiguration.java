@@ -16,6 +16,7 @@ import tools.jackson.databind.module.SimpleModule;
 
 @Configuration
 public class JacksonConfiguration {
+
     @Bean
     JsonMapper jackson() {
         return JsonMapper
