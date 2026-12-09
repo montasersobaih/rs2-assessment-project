@@ -30,9 +30,9 @@ public final class CommandExecutor {
         var handlerName = command.handlerName();
 
         try {
-            return ((CommandHandler<T, R>) aContext.getBean(handlerName)).handle(command);
+            var beanName = StringUtils.uncapitalize(handlerName);
+            return ((CommandHandler<T, R>) aContext.getBean(beanName)).handle(command);
         } catch (NoSuchBeanDefinitionException ex) {
-            handlerName = StringUtils.capitalize(handlerName);
             throw new CQRSHandlerNotFoundException(handlerName);
         }
     }
