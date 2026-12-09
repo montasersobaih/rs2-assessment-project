@@ -5,6 +5,7 @@ import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -31,6 +32,7 @@ public final class CommandExecutor {
         try {
             return ((CommandHandler<T, R>) aContext.getBean(handlerName)).handle(command);
         } catch (NoSuchBeanDefinitionException ex) {
+            handlerName = StringUtils.capitalize(handlerName);
             throw new CQRSHandlerNotFoundException(handlerName);
         }
     }
