@@ -1,6 +1,6 @@
 package com.rs2.service.core.cqrs;
 
-import com.rs2.service.core.utilities.StringUtils;
+import org.springframework.util.StringUtils;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -12,6 +12,6 @@ import com.rs2.service.core.utilities.StringUtils;
 public interface Command<R> {
 
     default String handlerName() {
-        return StringUtils.deCapitalize(getClass().getSimpleName()).concat("Handler");
+        return StringUtils.uncapitalize(getClass().getSimpleName()).concat("Handler");
     }
 }
