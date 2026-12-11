@@ -8,9 +8,9 @@ package com.rs2.service.core.exception.technical;
  * @since 1.0.0
  */
 
-public final class CQRSHandlerNotFoundException extends ParameterizedTechnicalException {
+public final class CQRSHandlerNotFoundException extends TechnicalException {
 
     public CQRSHandlerNotFoundException(String handlerName) {
-        super("cqrs.handler-not-found", new String[]{handlerName});
+        super("cqrs.handler-not-found", handlerName);
     }
 }
