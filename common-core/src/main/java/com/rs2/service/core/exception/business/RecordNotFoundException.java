@@ -1,6 +1,5 @@
-package com.rs2.service.core.exception.datasource;
+package com.rs2.service.core.exception.business;
 
-import com.rs2.service.core.exception.BaseException;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -11,7 +10,7 @@ import org.springframework.http.HttpStatus;
  * @since 1.0.0
  */
 
-public final class RecordNotFoundException extends DataSourceException {
+public final class RecordNotFoundException extends BusinessException {
 
     public RecordNotFoundException() {
         super("record.not-found", HttpStatus.NOT_FOUND);

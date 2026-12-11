@@ -1,17 +1,22 @@
 package com.rs2.service.core.exception.handler;
 
-import com.rs2.service.core.exception.BaseException;
-import com.rs2.service.core.exception.ParameterizedBaseException;
-import com.rs2.service.core.exception.technical.TechnicalException;
+import com.rs2.service.core.exception.ApplicationException;
+import com.rs2.service.core.exception.business.DuplicateEntryException;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
+import com.rs2.service.core.exception.endpoint.security.InvalidCredentialsException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
-import java.util.List;
+import jakarta.persistence.NoResultException;
+import java.sql.SQLException;
 import java.util.Optional;
 import org.springframework.context.MessageSource;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,33 +32,29 @@ import tools.jackson.databind.DatabindException;
  */
 
 @RestControllerAdvice
-public final class RestControllerExceptionHandler extends RestBaseExceptionHandler {
+public final class ControllerRestExceptionHandler extends BaseRestExceptionHandler {
 
-    public RestControllerExceptionHandler(MessageSource messageSource) {
+    public ControllerRestExceptionHandler(MessageSource messageSource) {
         super(messageSource);
     }
 
-    @ExceptionHandler(ParameterizedBaseException.class)
-    private RestResponse<?> handle(ParameterizedBaseException exception) {
+    // ==================================================
+    //                 HANDLED EXCEPTIONS
+    // ==================================================
+
+    @ExceptionHandler(ApplicationException.class)
+    private RestResponse<RestError> handle(ApplicationException exception) {
         Optional.ofNullable(exception.getCause()).ifPresent(Throwable::printStackTrace);
-
-        var tMessage = super.translateMessage(exception.getMessage());
-        var fMessage = tMessage.formatted(exception.getValues());
-        log.error("Exception: {}", fMessage);
-        return new RestResponse<>(new RestError(exception.getHttpStatus(), List.of(fMessage)));
-    }
-
-    @ExceptionHandler(BaseException.class)
-    private RestResponse<?> handle(BaseException exception) {
-        Optional.ofNullable(exception.getCause()).ifPresent(Throwable::printStackTrace);
-
-        var tMessage = super.translateMessage(exception.getMessage());
-        log.error("Exception: {}", tMessage);
+        log.error("An handled exception has occurred: {}", exception.getMessage());
         return error(exception);
     }
 
+    // ==================================================
+    //                 ENDPOINT EXCEPTIONS
+    // ==================================================
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    private RestResponse<?> handle(HttpMessageNotReadableException exception) {
+    private RestResponse<RestError> handle(HttpMessageNotReadableException exception) {
         Throwable caused = exception.getCause();
 
         if (caused instanceof DatabindException e) {
@@ -63,11 +64,11 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
         }
 
         log.error("HttpMessageNotReadableException: {}", exception.getMessage());
-        return error(new TechnicalException());
+        return error(new ApplicationException());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    private RestResponse<?> handle(MethodArgumentNotValidException exception) {
+    private RestResponse<RestError> handle(MethodArgumentNotValidException exception) {
         var reasons = exception.getFieldErrors()
                 .stream()
                 .map(field -> "%s value %s".formatted(field.getField(), field.getDefaultMessage()))
@@ -77,16 +78,50 @@ public final class RestControllerExceptionHandler extends RestBaseExceptionHandl
         return new RestResponse<>(new RestError(HttpStatus.BAD_REQUEST, reasons));
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    private RestResponse<?> handle(DataIntegrityViolationException exception) {
-        var message = exception.getMostSpecificCause().getMessage();
-        log.warn("Data integrity violation: {}", message);
-        return error(new TechnicalException());
+    // ==================================================
+    //                 DATABASE EXCEPTIONS
+    // ==================================================
+
+    @ExceptionHandler(DataAccessException.class)
+    private RestResponse<RestError> handle(DataAccessException exception) {
+        var tException = new ApplicationException(exception);
+
+        var cause = exception.getRootCause();
+        if (cause instanceof SQLException) {
+            var message = cause.getMessage();
+            if (message.contains("duplicate key")) {
+                message = message.replaceAll("ERROR:\\s*|\\R\\s*Detail", "");
+                tException = new DuplicateEntryException(message);
+            }
+        } else if (cause instanceof NoResultException) {
+            tException = new RecordNotFoundException();
+        }
+
+        return error(tException);
+    }
+
+    // ==================================================
+    //              AUTHENTICATION EXCEPTIONS
+    // ==================================================
+
+    @ExceptionHandler(AuthenticationException.class)
+    private RestResponse<RestError> handle(AuthenticationException exception) {
+        var tException = new ApplicationException(exception);
+
+        if (exception instanceof BadCredentialsException) {
+            tException = new InvalidCredentialsException();
+        } else if (exception instanceof InternalAuthenticationServiceException) {
+            return handle((AuthenticationException) exception.getCause());
+        }
+
+        log.warn("Authentication failure: {}", exception.getMessage());
+        return error(tException);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    private RestResponse<?> handle(AccessDeniedException exception) {
+    private RestResponse<RestError> handle(AccessDeniedException exception) {
         log.warn("Access denied: {}", exception.getMessage());
-        return error(new TechnicalException("unhandled", HttpStatus.FORBIDDEN));
+        System.out.println("You are unauthorized to access this resource.");
+        return error(new ApplicationException("unhandled", HttpStatus.FORBIDDEN));
     }
 }
