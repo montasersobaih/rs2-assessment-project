@@ -9,7 +9,7 @@ import com.rs2.service.authorization.model.dto.token.response.VerifyAccessTokenR
 import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.UnsupportedJwtException;
 import org.springframework.stereotype.Service;

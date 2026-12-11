@@ -6,7 +6,7 @@ import com.rs2.service.authorization.model.dto.user.request.ActivateUserCommand;
 import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

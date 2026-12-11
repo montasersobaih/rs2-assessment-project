@@ -1,6 +1,7 @@
 package com.rs2.service.authorization.exception;
 
-import com.rs2.service.core.exception.endpoint.ParameterizedEndpointException;
+import com.rs2.service.core.exception.business.BusinessException;
+import org.springframework.http.HttpStatus;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -10,9 +11,9 @@ import com.rs2.service.core.exception.endpoint.ParameterizedEndpointException;
  * @since 1.0.0
  */
 
-public final class UndefinedRoleException extends ParameterizedEndpointException {
+public final class UndefinedRoleException extends BusinessException {
 
     public UndefinedRoleException(String undefinedRole) {
-        super("deserialization.role.undefined-value", undefinedRole);
+        super("role.undefined-value", HttpStatus.NOT_FOUND, undefinedRole);
     }
 }
