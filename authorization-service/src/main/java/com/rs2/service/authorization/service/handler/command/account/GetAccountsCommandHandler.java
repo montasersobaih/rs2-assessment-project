@@ -4,9 +4,9 @@ import com.rs2.service.authorization.model.dto.account.request.GetAccountsComman
 import com.rs2.service.authorization.model.dto.account.response.GetAccountResponse;
 import com.rs2.service.authorization.model.dto.account.response.GetAccountsResponse;
 import com.rs2.service.authorization.repository.AccountRepository;
-import com.rs2.service.authorization.repository.criteria.AccountSearchCriteria;
-import com.rs2.service.authorization.repository.criteria.DateRange;
 import com.rs2.service.core.cqrs.CommandHandler;
+import com.rs2.service.core.database.query.DateRange;
+import com.rs2.service.core.database.query.SearchCriteria;
 import com.rs2.service.core.rest.dto.Pagination;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -36,7 +36,7 @@ public final class GetAccountsCommandHandler implements CommandHandler<GetAccoun
 
     @Override
     public GetAccountsResponse handle(GetAccountsCommand command) {
-        var searchCriteria = new AccountSearchCriteria(
+        var searchCriteria = new SearchCriteria(
                 prepareCreationDateRange(command),
                 preparePageable(command)
         );

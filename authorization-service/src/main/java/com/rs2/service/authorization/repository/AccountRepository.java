@@ -1,7 +1,7 @@
 package com.rs2.service.authorization.repository;
 
 import com.rs2.service.authorization.model.entity.AccountEntity;
-import com.rs2.service.authorization.repository.criteria.AccountSearchCriteria;
+import com.rs2.service.core.database.query.SearchCriteria;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -38,7 +38,7 @@ public class AccountRepository {
         this.cBuilder = entityManager.getCriteriaBuilder();
     }
 
-    public Page<AccountEntity> findAll(AccountSearchCriteria searchCriteria, boolean bypassActivation) {
+    public Page<AccountEntity> findAll(SearchCriteria searchCriteria, boolean bypassActivation) {
         var query = cBuilder.createQuery(AccountEntity.class);
         var root = query.from(AccountEntity.class);
 
@@ -48,7 +48,7 @@ public class AccountRepository {
             conditions.add(cBuilder.isTrue(root.get("activated")));
         }
 
-        var creationDateRange = searchCriteria.creationDateRange();
+        var creationDateRange = searchCriteria.getCreationDateRange();
         if (Objects.nonNull(creationDateRange)) {
             var property = root.<Instant>get("createdAt");
             var from = creationDateRange.from();
@@ -66,7 +66,7 @@ public class AccountRepository {
                 .where(conditions)
                 .orderBy(cBuilder.asc(root.get("username")));
 
-        var pageable = searchCriteria.pageable();
+        var pageable = searchCriteria.getPageable();
 
         var typedQuery = entityManager.createQuery(query);
         typedQuery.setFirstResult((int) pageable.getOffset());
