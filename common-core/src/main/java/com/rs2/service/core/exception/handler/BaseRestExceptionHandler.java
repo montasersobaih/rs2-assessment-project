@@ -1,7 +1,6 @@
 package com.rs2.service.core.exception.handler;
 
-import com.rs2.service.core.exception.BaseException;
-import com.rs2.service.core.exception.technical.TechnicalException;
+import com.rs2.service.core.exception.ApplicationException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
 import java.util.List;
@@ -27,46 +26,45 @@ import tools.jackson.databind.exc.InvalidFormatException;
  */
 
 @ResponseStatus(HttpStatus.OK)
-public abstract class RestBaseExceptionHandler {
-
-    private static final String MESSAGE_KEY_PREFIX = "message.";
+public abstract class BaseRestExceptionHandler {
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
     private final MessageSource messageSource;
 
-    protected RestBaseExceptionHandler(MessageSource messageSource) {
+    protected BaseRestExceptionHandler(MessageSource messageSource) {
         this.messageSource = Objects.requireNonNull(messageSource, "messageSource must not be null");
     }
 
     @ExceptionHandler(RuntimeException.class)
-    private RestResponse<?> handle(RuntimeException exception) {
-        log.error("Unhandled exception thrown", exception);
-        return error(new TechnicalException());
+    private RestResponse<RestError> handle(RuntimeException exception) {
+        log.error("An unexpected exception has occurred", exception);
+        return error(new ApplicationException(exception));
     }
 
-    protected RestResponse<?> handle(JacksonException exception) {
+    protected RestResponse<RestError> handle(JacksonException exception) {
         var caused = Optional.of(exception).map(Throwable::getCause).orElse(exception);
-        log.error("Jackson Error: {}", exception.getMessage());
+        log.error("Jackson exception has occurred", exception);
 
-        if (caused instanceof BaseException e) {
-            return error(e); //bad request
-        } else if (caused instanceof InvalidFormatException e) {
-            log.warn("\tInvalidFormatException:- {}", e.getValue());
-            log.warn("\tInvalidFormatException:- {}", e.getOriginalMessage());
-            log.warn("\tInvalidFormatException:- {}", e.getPath());
-            log.warn("\tInvalidFormatException:- {}", e.getTargetType());
+        if (caused instanceof ApplicationException ex) {
+            return error(ex); //bad request
+        } else if (caused instanceof InvalidFormatException ex) {
+            log.warn("\tInvalidFormatException:- {}", ex.getValue());
+            log.warn("\tInvalidFormatException:- {}", ex.getOriginalMessage());
+            log.warn("\tInvalidFormatException:- {}", ex.getPath());
+            log.warn("\tInvalidFormatException:- {}", ex.getTargetType());
 
-            return error(new TechnicalException()); // internal server error
+            return error(new ApplicationException()); // internal server error
         } else if (caused instanceof StreamReadException) {
-            return error(new TechnicalException()); // bad request
+            return error(new ApplicationException()); // bad request
         }
 
-        return error(new TechnicalException());
+        return error(new ApplicationException());
     }
 
-    protected final RestResponse<?> error(BaseException exception) {
+    protected final RestResponse<RestError> error(ApplicationException exception) {
         var tMessage = translateMessage(exception.getMessage());
+        tMessage = tMessage.formatted(exception.getMessageParameters());
         return new RestResponse<>(new RestError(
                 exception.getHttpStatus(),
                 List.of(tMessage)
@@ -74,7 +72,6 @@ public abstract class RestBaseExceptionHandler {
     }
 
     protected final String translateMessage(String messageKey) {
-        return messageSource.getMessage(
-                MESSAGE_KEY_PREFIX + messageKey, null, LocaleContextHolder.getLocale());
+        return messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
     }
 }
