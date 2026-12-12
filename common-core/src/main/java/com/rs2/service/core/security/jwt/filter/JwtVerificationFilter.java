@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.FormHttpMessageConverter;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -46,7 +47,10 @@ public final class JwtVerificationFilter extends OncePerRequestFilter {
         this.restClient = RestClient
                 .builder()
                 .configureMessageConverters(converters -> {
-                    converters.withJsonConverter(new JacksonJsonHttpMessageConverter(mapper));
+                    converters
+                            .registerDefaults()
+                            .withJsonConverter(new JacksonJsonHttpMessageConverter(mapper))
+                            .addCustomConverter(new FormHttpMessageConverter());
                 })
                 .baseUrl(Objects.requireNonNull(verificationUrl, "Token verification URL must not be null"))
                 .build();
