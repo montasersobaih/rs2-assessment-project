@@ -45,7 +45,7 @@ public class ActivateUserCommandHandler implements CommandHandler<ActivateUserCo
             throw tException;
         }
 
-        if (accountEntity.isActivated()) {
+        if (AccountEntity.isActivated(accountEntity)) {
             return "Already activated";
         }
 

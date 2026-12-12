@@ -14,9 +14,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import lombok.AccessLevel;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.beanutils.BeanUtils;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -68,7 +66,7 @@ interface AccountSchemaValidation extends AccountSchemaPropertyDeserialization {
 
     @NotNull(
             groups = Full.class)
-    Boolean isActivated();
+    Boolean getActivated();
 
     @NotNull(
             groups = Full.class)
@@ -85,7 +83,6 @@ public abstract class AccountSchema implements AccountSchemaValidation, Serializ
 
     private String password;
 
-    @Getter(AccessLevel.PRIVATE)
     private Boolean activated;
 
     private Role role;
@@ -109,12 +106,10 @@ public abstract class AccountSchema implements AccountSchemaValidation, Serializ
         }
     }
 
-    @Override
-    public Boolean isActivated() {
-        return Optional.ofNullable(activated).orElse(false);
+    public static boolean isActivated(AccountSchema accountSchema) {
+        return Optional.ofNullable(accountSchema.getActivated()).orElse(false);
     }
 
-    @SuppressWarnings("unchecked")
     public <T extends AccountSchema> T mapTo(Class<T> cls) {
         T object;
 

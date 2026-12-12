@@ -3,7 +3,9 @@ package com.rs2.service.authorization.model.entity;
 import com.rs2.service.authorization.listener.entity.AccountEntityListener;
 import com.rs2.service.authorization.model.AccountSchema;
 import com.rs2.service.authorization.model.Role;
+import com.rs2.service.core.database.converter.BooleanConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
@@ -64,8 +66,9 @@ public final class AccountEntity extends AccountSchema {
 
     @Override
     @Column(nullable = false)
-    public Boolean isActivated() {
-        return super.isActivated();
+    @Convert(converter = BooleanConverter.class)
+    public Boolean getActivated() {
+        return super.getActivated();
     }
 
     @Override

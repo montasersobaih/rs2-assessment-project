@@ -26,17 +26,8 @@ public final class GetAccountCommandHandler implements CommandHandler<GetAccount
 
     @Override
     public GetAccountResponse handle(GetAccountCommand command) {
-        // return repository.findBy("id", command.id(), true).mapTo(GetAccountResponse.class);
         try {
-            var entity = repository.findBy("id", command.id(), true);
-            return new GetAccountResponse() {{
-                setId(entity.getId());
-                setUsername(entity.getUsername());
-                setActivated(entity.isActivated());
-                setRole(entity.getRole());
-                setCreatedAt(entity.getCreatedAt());
-                setUpdatedAt(entity.getUpdatedAt());
-            }};
+            return repository.findBy("id", command.id(), true).mapTo(GetAccountResponse.class);
         } catch (RuntimeException ex) {
             throw ExceptionTranslator.translate(ex);
         }

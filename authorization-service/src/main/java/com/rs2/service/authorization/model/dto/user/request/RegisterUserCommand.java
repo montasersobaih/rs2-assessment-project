@@ -29,8 +29,8 @@ public class RegisterUserCommand extends AccountSchema implements Command<Regist
 
     @Override
     @JsonIgnore
-    public Boolean isActivated() {
-        return super.isActivated();
+    public Boolean getActivated() {
+        return super.getActivated();
     }
 
     @Override

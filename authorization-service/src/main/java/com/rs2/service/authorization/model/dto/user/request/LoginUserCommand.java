@@ -1,11 +1,9 @@
 package com.rs2.service.authorization.model.dto.user.request;
 
-import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rs2.service.authorization.model.AccountSchema;
 import com.rs2.service.authorization.model.Role;
 import com.rs2.service.authorization.model.dto.user.response.LoginUserResponse;
-import com.rs2.service.authorization.model.dto.user.response.RegisterUserResponse;
 import com.rs2.service.core.cqrs.Command;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
@@ -30,8 +28,8 @@ public class LoginUserCommand extends AccountSchema implements Command<LoginUser
 
     @Override
     @JsonIgnore
-    public Boolean isActivated() {
-        return super.isActivated();
+    public Boolean getActivated() {
+        return super.getActivated();
     }
 
     @Override
