@@ -15,7 +15,7 @@ import tools.jackson.databind.module.SimpleModule;
  * @since 1.0.0
  */
 
-@Configuration
+@Configuration("defaultBeansConfiguration")
 public class BeansConfiguration {
 
     @Autowired
