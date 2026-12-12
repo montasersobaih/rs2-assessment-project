@@ -1,14 +1,17 @@
 package com.rs2.service.authorization.repository;
 
 import com.rs2.service.authorization.model.entity.AccountEntity;
+import com.rs2.service.core.database.query.DateRange;
 import com.rs2.service.core.database.query.SearchCriteria;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class AccountRepository {
 
+    private final Class<AccountEntity> entityClass = AccountEntity.class;
+
     @PersistenceContext
     private final EntityManager entityManager;
 
@@ -39,58 +44,58 @@ public class AccountRepository {
     }
 
     public Page<AccountEntity> findAll(SearchCriteria searchCriteria, boolean bypassActivation) {
-        var query = cBuilder.createQuery(AccountEntity.class);
-        var root = query.from(AccountEntity.class);
-
         var conditions = new ArrayList<Predicate>();
 
-        if (!bypassActivation) {
-            conditions.add(cBuilder.isTrue(root.get("activated")));
-        }
+        var accountsCriteriaQuery = cBuilder.createQuery(entityClass);
+        var accountsCriteriaQueryRoot = accountsCriteriaQuery.from(entityClass);
+
+        conditions.addAll(buildTrueBooleanPredicate(
+                cBuilder, accountsCriteriaQueryRoot.get("activated"), bypassActivation
+        ));
 
         var creationDateRange = searchCriteria.getCreationDateRange();
         if (Objects.nonNull(creationDateRange)) {
-            var property = root.<Instant>get("createdAt");
-            var from = creationDateRange.from();
-            var to = creationDateRange.to();
-            if (Objects.nonNull(from) && Objects.nonNull(to)) {
-                conditions.add(cBuilder.between(property, from, to));
-            } else if (Objects.nonNull(from)) {
-                conditions.add(cBuilder.greaterThanOrEqualTo(property, from));
-            } else {
-                conditions.add(cBuilder.lessThanOrEqualTo(property, to));
-            }
+            conditions.addAll(buildDateRangePredicates(
+                    cBuilder, accountsCriteriaQueryRoot.get("createdAt"), creationDateRange
+            ));
         }
 
-        query.select(root)
+        accountsCriteriaQuery
+                .select(accountsCriteriaQueryRoot)
                 .where(conditions)
-                .orderBy(cBuilder.asc(root.get("username")));
+                .orderBy(cBuilder.asc(accountsCriteriaQueryRoot.get("username")));
 
         var pageable = searchCriteria.getPageable();
+        var accounts = entityManager
+                .createQuery(accountsCriteriaQuery)
+                .setFirstResult((int) pageable.getOffset())
+                .setMaxResults(pageable.getPageSize())
+                .getResultList();
 
-        var typedQuery = entityManager.createQuery(query);
-        typedQuery.setFirstResult((int) pageable.getOffset());
-        typedQuery.setMaxResults(pageable.getPageSize());
+        var accountsCountingCriteriaQuery = cBuilder.createQuery(Long.class);
+        var accountsCountingCriteriaQueryRoot = accountsCountingCriteriaQuery.from(entityClass);
 
-        var accounts = typedQuery.getResultList();
-        var totalAccounts = (Long) entityManager.createQuery("SELECT COUNT(a) FROM account a").getSingleResult();
-        return new PageImpl<>(accounts, pageable, totalAccounts);
+        accountsCountingCriteriaQuery
+                .select(cBuilder.count(accountsCountingCriteriaQueryRoot))
+                .where(conditions);
+        var countedAccounts = entityManager
+                .createQuery(accountsCountingCriteriaQuery)
+                .getSingleResult();
+
+        return new PageImpl<>(accounts, pageable, countedAccounts);
     }
 
     public AccountEntity findBy(String propertyName, Object propertyValue, boolean bypassActivation) {
-        var query = cBuilder.createQuery(AccountEntity.class);
-        var root = query.from(AccountEntity.class);
+        var criteriaQuery = cBuilder.createQuery(entityClass);
+        var criteriaQueryRoot = criteriaQuery.from(entityClass);
 
         var where = new ArrayList<Predicate>();
-        where.add(cBuilder.equal(root.get(propertyName), propertyValue));
+        where.add(cBuilder.equal(criteriaQueryRoot.get(propertyName), propertyValue));
+        where.addAll(buildTrueBooleanPredicate(cBuilder, criteriaQueryRoot.get("activated"), bypassActivation));
 
-        if (!bypassActivation) {
-            where.add(cBuilder.isTrue(root.get("activated")));
-        }
+        criteriaQuery.select(criteriaQueryRoot).where(where);
 
-        query.select(root).where(where);
-
-        return entityManager.createQuery(query).getSingleResult();
+        return entityManager.createQuery(criteriaQuery).getSingleResult();
     }
 
     @Transactional
@@ -101,10 +106,32 @@ public class AccountRepository {
 
     @Transactional
     public Boolean removeBy(String propertyName, Object propertyValue) {
-        var cDelete = cBuilder.createCriteriaDelete(AccountEntity.class);
-        var root = cDelete.from(AccountEntity.class);
+        var criteriaDelete = cBuilder.createCriteriaDelete(entityClass);
+        var criteriaDeleteRoot = criteriaDelete.from(entityClass);
 
-        cDelete.where(cBuilder.equal(root.get(propertyName), propertyValue));
-        return entityManager.createQuery(cDelete).executeUpdate() > 0;
+        criteriaDelete.where(cBuilder.equal(criteriaDeleteRoot.get(propertyName), propertyValue));
+        return entityManager.createQuery(criteriaDelete).executeUpdate() > 0;
+    }
+
+    private List<Predicate> buildTrueBooleanPredicate(
+            CriteriaBuilder cBuilder, Path<Boolean> property, boolean bypassActivation) {
+        return bypassActivation ? List.of() : List.of(cBuilder.isTrue(property));
+    }
+
+    private List<Predicate> buildDateRangePredicates(
+            CriteriaBuilder cBuilder, Path<Instant> property, DateRange dateRange) {
+        var conditions = new ArrayList<Predicate>();
+
+        var from = dateRange.from();
+        var to = dateRange.to();
+        if (Objects.nonNull(from) && Objects.nonNull(to)) {
+            conditions.add(cBuilder.between(property, from, to));
+        } else if (Objects.nonNull(from)) {
+            conditions.add(cBuilder.greaterThanOrEqualTo(property, from));
+        } else {
+            conditions.add(cBuilder.lessThanOrEqualTo(property, to));
+        }
+
+        return conditions;
     }
 }
