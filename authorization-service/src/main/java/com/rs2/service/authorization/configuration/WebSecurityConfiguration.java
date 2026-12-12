@@ -23,6 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -59,7 +60,7 @@ class WebSecurityConfiguration {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http, AuthenticationProvider aProvider, JwtProperties jwtProperties) {
+            HttpSecurity http, AuthenticationProvider aProvider, JsonMapper mapper, JwtProperties jwtProperties) {
         return http
                 .csrf(CsrfConfigurer::disable)
                 .cors(CorsConfigurer::disable)
@@ -68,7 +69,7 @@ class WebSecurityConfiguration {
                 .authenticationProvider(aProvider)
                 .sessionManagement(configurer -> configurer.sessionCreationPolicy(STATELESS))
                 .addFilterBefore(
-                        new JwtVerificationFilter(jwtProperties.tokenVerifyUrl()),
+                        new JwtVerificationFilter(mapper, jwtProperties.tokenVerifyUrl()),
                         UsernamePasswordAuthenticationFilter.class
                 )
                 .authorizeHttpRequests(request -> {
