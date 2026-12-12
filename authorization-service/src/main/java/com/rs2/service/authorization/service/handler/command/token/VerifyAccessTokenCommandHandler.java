@@ -12,6 +12,7 @@ import com.rs2.service.core.cqrs.CommandHandler;
 import com.rs2.service.core.exception.business.RecordNotFoundException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.UnsupportedJwtException;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -55,6 +56,11 @@ public final class VerifyAccessTokenCommandHandler
             throw tException;
         }
 
-        return tokenEntity.getAccount().mapTo(VerifyAccessTokenResponse.class);
+        var account = tokenEntity.getAccount();
+        return new VerifyAccessTokenResponse(
+                account.getId(),
+                account.getUsername(),
+                List.of("ROLE_".concat(account.getRole().name()))
+        );
     }
 }

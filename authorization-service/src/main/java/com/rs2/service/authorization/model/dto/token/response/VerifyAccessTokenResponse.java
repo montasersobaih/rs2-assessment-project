@@ -1,7 +1,7 @@
 package com.rs2.service.authorization.model.dto.token.response;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.rs2.service.authorization.model.AccountSchema;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -11,5 +11,8 @@ import com.rs2.service.authorization.model.AccountSchema;
  * @since 1.0.0
  */
 
-@JsonIgnoreProperties({"password", "activated", "createdAt", "updatedAt"})
-public final class VerifyAccessTokenResponse extends AccountSchema {}
+public record VerifyAccessTokenResponse(
+        UUID id,
+        String username,
+        List<String> authorities
+) {}
