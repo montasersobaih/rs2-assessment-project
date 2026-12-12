@@ -1,7 +1,6 @@
 package com.rs2.service.authorization.exception;
 
 import com.rs2.service.core.exception.business.BusinessException;
-import com.rs2.service.core.exception.datasource.DataSourceException;
 import org.springframework.http.HttpStatus;
 
 /**
