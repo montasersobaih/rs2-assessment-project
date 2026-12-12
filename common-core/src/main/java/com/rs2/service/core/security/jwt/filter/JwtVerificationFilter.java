@@ -36,14 +36,12 @@ public final class JwtVerificationFilter extends OncePerRequestFilter {
 
     private final Logger log = LoggerFactory.getLogger(JwtVerificationFilter.class);
 
-    private final JsonMapper mapper = JsonMapper
-            .builderWithJackson2Defaults()
-            .propertyNamingStrategy(new PropertyNamingStrategies.SnakeCaseStrategy())
-            .build();
+    private final JsonMapper mapper;
 
     private final RestClient restClient;
 
-    public JwtVerificationFilter(String verificationUrl) {
+    public JwtVerificationFilter(JsonMapper mapper, String verificationUrl) {
+        this.mapper = mapper;
         this.restClient = RestClient
                 .builder()
                 .configureMessageConverters(converters -> {
