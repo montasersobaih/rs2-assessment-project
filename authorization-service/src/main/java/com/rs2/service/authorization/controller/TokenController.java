@@ -85,7 +85,7 @@ public class TokenController implements TokenControllerDocumentation {
             path = "/verify",
             consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public RestResponse<VerifyAccessTokenResponse> verifyAccessToken(
-            @RequestParam("access_token") String token) {
+            @RequestParam("token") String token) {
         var response = cExecutor.execute(new VerifyAccessTokenCommand(token));
         return new RestResponse<>(response);
     }
@@ -94,7 +94,7 @@ public class TokenController implements TokenControllerDocumentation {
             path = "/refresh",
             consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public RestResponse<RefreshAccessTokenResponse> refreshAccessToken(
-            @RequestParam("refresh_token") String token) {
+            @RequestParam("token") String token) {
         var response = cExecutor.execute(new RefreshAccessTokenCommand(token));
         return new RestResponse<>(response);
     }
