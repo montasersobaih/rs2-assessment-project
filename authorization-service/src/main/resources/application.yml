@@ -21,8 +21,8 @@ spring:
   security:
     jwt:
       secret: ${JWT_KEY_SECRET}
-      access-token-validity-in-seconds:  900
-      refresh-token-validity-in-seconds: 28800
+      access-token-validity: PT15M
+      refresh-token-validity: PT8H
       token-verify-url: http://localhost:${server.port}/v1/token/verify
 logging:
   level:

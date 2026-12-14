@@ -1,21 +1,18 @@
 package com.rs2.service.authorization.service.handler.command.token;
 
-import com.rs2.service.authorization.context.JwtContextHolder;
+import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.exception.FailedVerificationException;
 import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.TokenType;
 import com.rs2.service.authorization.model.dto.token.request.RefreshAccessTokenCommand;
 import com.rs2.service.authorization.model.dto.token.response.RefreshAccessTokenResponse;
-import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
 import com.rs2.service.core.exception.business.RecordNotFoundException;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.UnsupportedJwtException;
-import java.time.Instant;
-import java.util.Date;
+import javax.crypto.SecretKey;
 import org.springframework.stereotype.Service;
 
 /**
@@ -32,8 +29,15 @@ public class RefreshAccessTokenCommandHandler
 
     private final TokenRepository tokenRepository;
 
-    public RefreshAccessTokenCommandHandler(TokenRepository tokenRepository) {
+    private final JwtProperties jwtProperties;
+
+    private final SecretKey jwtSigningKey;
+
+    public RefreshAccessTokenCommandHandler(
+            TokenRepository tokenRepository, JwtProperties jwtProperties, SecretKey jwtSigningKey) {
         this.tokenRepository = tokenRepository;
+        this.jwtProperties = jwtProperties;
+        this.jwtSigningKey = jwtSigningKey;
     }
 
     @Override
@@ -45,7 +49,7 @@ public class RefreshAccessTokenCommandHandler
             refreshTokenEntity = tokenRepository.findByToken(command.token(), TokenType.REFRESH);
 
             Jwts.parser()
-                    .verifyWith(JwtContextHolder.getSecretKey())
+                    .verifyWith(jwtSigningKey)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -60,31 +64,10 @@ public class RefreshAccessTokenCommandHandler
         }
 
         var userEntity = refreshTokenEntity.getAccount();
-        var createdAt = Instant.now();
-        var accessTokenValidity = createdAt.plusSeconds(JwtContextHolder.getAccessTokenValidityInSeconds());
-        var accessToken = new TokenEntity(
-                generateToken(userEntity, Jwts
-                        .claims()
-                        .issuedAt(Date.from(createdAt))
-                        .expiration(Date.from(accessTokenValidity))
-                        .build()),
-                TokenType.ACCESS,
-                createdAt,
-                accessTokenValidity,
-                userEntity
-        );
+        var accessTokenValidity = jwtProperties.accessTokenValidity();
+        var accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
 
         tokenRepository.save(accessToken);
         return new RefreshAccessTokenResponse(accessToken.getToken());
-    }
-
-    public String generateToken(AccountEntity entity, Claims claims) {
-        return Jwts
-                .builder()
-                .id(entity.getId().toString())
-                .subject(entity.getUsername())
-                .claims(claims)
-                .signWith(JwtContextHolder.getSecretKey())
-                .compact();
     }
 }

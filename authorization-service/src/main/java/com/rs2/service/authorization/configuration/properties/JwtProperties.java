@@ -1,6 +1,7 @@
 package com.rs2.service.authorization.configuration.properties;
 
 import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -16,7 +17,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("spring.security.jwt")
 public record JwtProperties(
         @NotNull String secret,
-        @NotNull Integer accessTokenValidityInSeconds,
-        @NotNull Integer refreshTokenValidityInSeconds,
+        @NotNull Duration accessTokenValidity,
+        @NotNull Duration refreshTokenValidity,
         @NotNull String tokenVerifyUrl
 ) {}

@@ -1,21 +1,18 @@
 package com.rs2.service.authorization.service.handler.command.user;
 
-import com.rs2.service.authorization.context.JwtContextHolder;
+import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.exception.InvalidCredentialsException;
 import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.TokenType;
 import com.rs2.service.authorization.model.dto.user.request.LoginUserCommand;
 import com.rs2.service.authorization.model.dto.user.response.LoginUserResponse;
-import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.AccountRepository;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
 import com.rs2.service.core.exception.business.RecordNotFoundException;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import java.time.Instant;
-import java.util.Date;
+import java.util.List;
+import javax.crypto.SecretKey;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -37,13 +34,21 @@ public final class LoginUserCommandHandler implements CommandHandler<LoginUserCo
 
     private final TokenRepository tokenRepository;
 
+    private final JwtProperties jwtProperties;
+
+    private final SecretKey jwtSigningKey;
+
     public LoginUserCommandHandler(
             AuthenticationManager authenticationmanager,
             AccountRepository accountRepository,
-            TokenRepository tokenRepository) {
+            TokenRepository tokenRepository,
+            JwtProperties jwtProperties,
+            SecretKey jwtSigningKey) {
         this.authenticationManager = authenticationmanager;
         this.accountRepository = accountRepository;
         this.tokenRepository = tokenRepository;
+        this.jwtProperties = jwtProperties;
+        this.jwtSigningKey = jwtSigningKey;
     }
 
     @Override
@@ -66,53 +71,18 @@ public final class LoginUserCommandHandler implements CommandHandler<LoginUserCo
 
         var userEntity = accountRepository.findBy("username", username, false);
 
+        var accessTokenValidity = jwtProperties.accessTokenValidity();
+        var accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
 
-        var createdAt = Instant.now();
-        var accessTokenValidity = createdAt.plusSeconds(JwtContextHolder.getAccessTokenValidityInSeconds());
-        var refreshTokenValidity = createdAt.plusSeconds(JwtContextHolder.getRefreshTokenValidityInSeconds());
-        var accessToken = new TokenEntity(
-                generateToken(userEntity, Jwts
-                        .claims()
-                        .issuedAt(Date.from(createdAt))
-                        .expiration(Date.from(accessTokenValidity))
-                        .build()),
-                TokenType.ACCESS,
-                createdAt,
-                accessTokenValidity,
-                userEntity
-        );
-        var refreshToken = new TokenEntity(
-                generateToken(userEntity, Jwts
-                        .claims()
-                        .issuedAt(Date.from(createdAt))
-                        .expiration(Date.from(refreshTokenValidity))
-                        .build()),
-                TokenType.REFRESH,
-                createdAt,
-                refreshTokenValidity,
-                userEntity
-        );
+        var refreshTokenValidity = jwtProperties.refreshTokenValidity();
+        var refreshToken = new TokenEntity(TokenType.REFRESH, refreshTokenValidity, userEntity, jwtSigningKey);
 
         try {
-            tokenRepository.save(accessToken);
-            tokenRepository.save(refreshToken);
+            List.of(accessToken, refreshToken).forEach(tokenRepository::save);
         } catch (RuntimeException ex) {
             throw ExceptionTranslator.translate(ex);
         }
 
-        return new LoginUserResponse(
-                accessToken.getToken(),
-                refreshToken.getToken()
-        );
-    }
-
-    public String generateToken(AccountEntity entity, Claims claims) {
-        return Jwts
-                .builder()
-                .id(entity.getId().toString())
-                .subject(entity.getUsername())
-                .claims(claims)
-                .signWith(JwtContextHolder.getSecretKey())
-                .compact();
+        return new LoginUserResponse(accessToken.getToken(), refreshToken.getToken());
     }
 }

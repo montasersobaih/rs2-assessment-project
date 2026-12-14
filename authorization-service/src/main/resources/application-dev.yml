@@ -5,7 +5,7 @@ spring:
       hibernate.format_sql: true
   security:
     jwt:
-      access-token-validity-in-seconds: 28800
+      access-token-validity: PT1H
 logging:
   level:
     root: info

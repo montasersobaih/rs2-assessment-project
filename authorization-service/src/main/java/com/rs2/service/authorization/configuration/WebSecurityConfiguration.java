@@ -1,10 +1,11 @@
 package com.rs2.service.authorization.configuration;
 
 import com.rs2.service.authorization.configuration.properties.JwtProperties;
-import com.rs2.service.authorization.context.JwtContextHolder;
 import com.rs2.service.authorization.service.UserDetailsService;
 import com.rs2.service.core.security.jwt.filter.JwtVerificationFilter;
-import org.springframework.beans.factory.annotation.Autowired;
+import io.jsonwebtoken.security.Keys;
+import java.util.Base64;
+import javax.crypto.SecretKey;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,6 +41,11 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 @EnableMethodSecurity(jsr250Enabled = true)
 @EnableConfigurationProperties(JwtProperties.class)
 class WebSecurityConfiguration {
+
+    @Bean
+    SecretKey jwtSigningKey(JwtProperties jwtProperties) {
+        return Keys.hmacShaKeyFor(Base64.getDecoder().decode(jwtProperties.secret()));
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -89,10 +95,5 @@ class WebSecurityConfiguration {
                     request.anyRequest().authenticated();
                 })
                 .build();
-    }
-
-    @Autowired
-    void loadJWTProperties(JwtProperties properties) {
-        JwtContextHolder.setProperties(properties);
     }
 }
