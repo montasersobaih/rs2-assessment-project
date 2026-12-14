@@ -12,6 +12,7 @@ import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
 import com.rs2.service.core.exception.business.RecordNotFoundException;
 import java.util.List;
+import java.util.Objects;
 import javax.crypto.SecretKey;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -69,18 +70,39 @@ public final class LoginUserCommandHandler implements CommandHandler<LoginUserCo
             throw tException;
         }
 
-        var userEntity = accountRepository.findBy("username", username, false);
+        TokenEntity accessToken;
+        TokenEntity refreshToken;
 
-        var accessTokenValidity = jwtProperties.accessTokenValidity();
-        var accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
+        var validUserTokens = tokenRepository.findValidTokens(username);
+        if (validUserTokens.size() >= 2) {
+            accessToken = validUserTokens.get(TokenType.ACCESS);
+            refreshToken = validUserTokens.get(TokenType.REFRESH);
+        } else if (!validUserTokens.isEmpty() && Objects.isNull(validUserTokens.get(TokenType.ACCESS))) {
+            refreshToken = validUserTokens.get(TokenType.REFRESH);
 
-        var refreshTokenValidity = jwtProperties.refreshTokenValidity();
-        var refreshToken = new TokenEntity(TokenType.REFRESH, refreshTokenValidity, userEntity, jwtSigningKey);
+            var userEntity = refreshToken.getAccount();
+            var accessTokenValidity = jwtProperties.accessTokenValidity();
+            accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
 
-        try {
-            List.of(accessToken, refreshToken).forEach(tokenRepository::save);
-        } catch (RuntimeException ex) {
-            throw ExceptionTranslator.translate(ex);
+            try {
+                tokenRepository.save(accessToken);
+            } catch (RuntimeException ex) {
+                throw ExceptionTranslator.translate(ex);
+            }
+        } else {
+            var userEntity = accountRepository.findBy("username", username, false);
+
+            var accessTokenValidity = jwtProperties.accessTokenValidity();
+            accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
+
+            var refreshTokenValidity = jwtProperties.refreshTokenValidity();
+            refreshToken = new TokenEntity(TokenType.REFRESH, refreshTokenValidity, userEntity, jwtSigningKey);
+
+            try {
+                List.of(accessToken, refreshToken).forEach(tokenRepository::save);
+            } catch (RuntimeException ex) {
+                throw ExceptionTranslator.translate(ex);
+            }
         }
 
         return new LoginUserResponse(accessToken.getToken(), refreshToken.getToken());
