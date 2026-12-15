@@ -36,6 +36,6 @@ COPY --from=extraction /root/extracted/application/             .
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 USER app
 
-EXPOSE 8010
+EXPOSE 8000
 
-ENTRYPOINT ["sh", "-c", "exec java -jar ./application.jar"]
+ENTRYPOINT ["java", "-jar", "./application.jar"]
