@@ -1,5 +1,6 @@
 server:
   port: 9010
+---
 spring:
   application:
     name: transaction-ledger-service
@@ -17,9 +18,11 @@ spring:
   security:
     jwt:
       token-verify-url: http://${AUTHORIZATION_SERVICE_HOST}:${AUTHORIZATION_SERVICE_PORT}/v1/token/verify
+---
 logging:
   level:
     root: error
+---
 springdoc:
   swagger-ui:
     display-request-duration: true
