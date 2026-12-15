@@ -1,9 +1,9 @@
 package com.rs2.service.authorization.model;
 
-import com.rs2.service.authorization.validation.group.PatchValidation;
-import com.rs2.service.authorization.validation.group.PostValidation;
 import com.rs2.service.authorization.validation.group.UserValidation;
 import com.rs2.service.core.exception.technical.TechnicalException;
+import com.rs2.service.core.validation.group.Full;
+import com.rs2.service.core.validation.group.Partial;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -14,9 +14,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import lombok.AccessLevel;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.beanutils.BeanUtils;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -42,36 +40,36 @@ interface AccountSchemaValidation extends AccountSchemaPropertyDeserialization {
     UUID getId();
 
     @NotNull(
-            groups = {PostValidation.class, UserValidation.class})
+            groups = {Full.class, UserValidation.class})
     @NotEmpty(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
+            groups = {Full.class, Partial.class, UserValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
+            groups = {Full.class, Partial.class, UserValidation.class})
     @Pattern(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
+            groups = {Full.class, Partial.class, UserValidation.class},
             regexp = "[a-z]+")
     @Size(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
+            groups = {Full.class, Partial.class, UserValidation.class},
             max = 20,
             message = "exception.validation.size.max")
     String getUsername();
 
     @NotNull(
-            groups = {PostValidation.class, UserValidation.class})
+            groups = {Full.class, UserValidation.class})
     @NotBlank(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class})
+            groups = {Full.class, Partial.class, UserValidation.class})
     @Size(
-            groups = {PostValidation.class, PatchValidation.class, UserValidation.class},
+            groups = {Full.class, Partial.class, UserValidation.class},
             min = 8,
             message = "exception.validation.size.min")
     String getPassword();
 
     @NotNull(
-            groups = PostValidation.class)
-    Boolean isActivated();
+            groups = Full.class)
+    Boolean getActivated();
 
     @NotNull(
-            groups = PostValidation.class)
+            groups = Full.class)
     Role getRole();
 }
 
@@ -85,7 +83,6 @@ public abstract class AccountSchema implements AccountSchemaValidation, Serializ
 
     private String password;
 
-    @Getter(AccessLevel.PRIVATE)
     private Boolean activated;
 
     private Role role;
@@ -109,12 +106,10 @@ public abstract class AccountSchema implements AccountSchemaValidation, Serializ
         }
     }
 
-    @Override
-    public Boolean isActivated() {
-        return Optional.ofNullable(activated).orElse(false);
+    public static boolean isActivated(AccountSchema accountSchema) {
+        return Optional.ofNullable(accountSchema.getActivated()).orElse(false);
     }
 
-    @SuppressWarnings("unchecked")
     public <T extends AccountSchema> T mapTo(Class<T> cls) {
         T object;
 

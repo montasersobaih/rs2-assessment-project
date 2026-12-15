@@ -36,7 +36,7 @@ public class PatchAccountCommandHandler implements CommandHandler<PatchAccountCo
         Optional.ofNullable(command.getUsername()).ifPresent(entity::setUsername);
         Optional.ofNullable(command.getPassword()).map(pEncoder::encode).ifPresent(entity::setPassword);
         Optional.ofNullable(command.getRole()).ifPresent(entity::setRole);
-        Optional.ofNullable(command.isActivated()).ifPresent(entity::setActivated);
+        Optional.ofNullable(command.getActivated()).ifPresent(entity::setActivated);
 
         return null;
     }

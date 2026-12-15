@@ -1,10 +1,9 @@
 package com.rs2.service.authorization.exception.translator;
 
 import com.rs2.service.authorization.exception.InvalidCredentialsException;
-import com.rs2.service.core.exception.BaseException;
-import com.rs2.service.core.exception.datasource.DuplicateEntryException;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
-import com.rs2.service.core.exception.technical.TechnicalException;
+import com.rs2.service.core.exception.ApplicationException;
+import com.rs2.service.core.exception.business.DuplicateEntryException;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
 import jakarta.persistence.NoResultException;
 import java.sql.SQLException;
 import org.springframework.dao.DataAccessException;
@@ -23,8 +22,8 @@ import org.springframework.security.core.AuthenticationException;
 
 public final class ExceptionTranslator {
 
-    public static BaseException translate(RuntimeException ex) {
-        BaseException exception = new TechnicalException(ex);
+    public static ApplicationException translate(RuntimeException ex) {
+        var exception = new ApplicationException(ex);
 
         if (ex instanceof DataAccessException daex) {
             var cause = daex.getRootCause();

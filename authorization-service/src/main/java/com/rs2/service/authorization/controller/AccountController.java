@@ -8,11 +8,11 @@ import com.rs2.service.authorization.model.dto.account.request.PostAccountComman
 import com.rs2.service.authorization.model.dto.account.response.GetAccountResponse;
 import com.rs2.service.authorization.model.dto.account.response.GetAccountsResponse;
 import com.rs2.service.authorization.model.dto.account.response.PostAccountResponse;
-import com.rs2.service.authorization.validation.group.PatchValidation;
-import com.rs2.service.authorization.validation.group.PostValidation;
 import com.rs2.service.core.cqrs.CommandExecutor;
 import com.rs2.service.core.rest.dto.RestMetadata;
 import com.rs2.service.core.rest.dto.RestResponse;
+import com.rs2.service.core.validation.group.Full;
+import com.rs2.service.core.validation.group.Partial;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -141,7 +141,7 @@ public class AccountController implements AccountControllerDocumentation {
     @PostMapping(
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public RestResponse<PostAccountResponse> postAccount(
-            @Validated(PostValidation.class)
+            @Validated(Full.class)
             @RequestBody PostAccountCommand command) {
         var id = cExecutor.execute(command);
         return new RestResponse<>(new PostAccountResponse(id));
@@ -161,7 +161,7 @@ public class AccountController implements AccountControllerDocumentation {
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public RestResponse<Void> patchAccount(
             @PathVariable("id") UUID id,
-            @Validated(PatchValidation.class)
+            @Validated(Partial.class)
             @RequestBody PatchAccountCommand command) {
         command.setId(id);
         cExecutor.execute(command);

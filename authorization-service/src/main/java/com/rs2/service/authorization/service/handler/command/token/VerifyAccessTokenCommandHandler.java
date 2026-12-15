@@ -1,6 +1,5 @@
 package com.rs2.service.authorization.service.handler.command.token;
 
-import com.rs2.service.authorization.context.JwtContextHolder;
 import com.rs2.service.authorization.exception.FailedVerificationException;
 import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.TokenType;
@@ -9,9 +8,11 @@ import com.rs2.service.authorization.model.dto.token.response.VerifyAccessTokenR
 import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.UnsupportedJwtException;
+import java.util.List;
+import javax.crypto.SecretKey;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,8 +29,11 @@ public final class VerifyAccessTokenCommandHandler
 
     private final TokenRepository tokenRepository;
 
-    public VerifyAccessTokenCommandHandler(TokenRepository tokenRepository) {
+    private final SecretKey jwtSigningKey;
+
+    public VerifyAccessTokenCommandHandler(TokenRepository tokenRepository, SecretKey jwtSigningKey) {
         this.tokenRepository = tokenRepository;
+        this.jwtSigningKey = jwtSigningKey;
     }
 
     @Override
@@ -41,7 +45,7 @@ public final class VerifyAccessTokenCommandHandler
             tokenEntity = tokenRepository.findByToken(command.token(), TokenType.ACCESS);
 
             Jwts.parser()
-                    .verifyWith(JwtContextHolder.getSecretKey())
+                    .verifyWith(jwtSigningKey)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();
@@ -55,6 +59,11 @@ public final class VerifyAccessTokenCommandHandler
             throw tException;
         }
 
-        return tokenEntity.getAccount().mapTo(VerifyAccessTokenResponse.class);
+        var account = tokenEntity.getAccount();
+        return new VerifyAccessTokenResponse(
+                account.getId(),
+                account.getUsername(),
+                List.of("ROLE_".concat(account.getRole().name()))
+        );
     }
 }

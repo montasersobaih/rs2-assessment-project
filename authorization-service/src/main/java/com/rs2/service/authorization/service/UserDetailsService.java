@@ -42,7 +42,7 @@ public final class UserDetailsService implements org.springframework.security.co
                 .username(uSchema.getUsername())
                 .password(uSchema.getPassword())
                 .authorities(new SimpleGrantedAuthority("ROLE_%s".formatted(uSchema.getRole())))
-                .disabled(!uSchema.isActivated())
+                .disabled(!AccountSchema.isActivated(uSchema))
                 .build();
     }
 }

@@ -2,7 +2,6 @@ package com.rs2.service.authorization.model.dto.account.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rs2.service.authorization.model.AccountSchema;
-import com.rs2.service.authorization.model.Role;
 import com.rs2.service.core.cqrs.Command;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
@@ -35,17 +34,5 @@ public class PostAccountCommand extends AccountSchema implements Command<UUID> {
     @JsonIgnore
     public Instant getUpdatedAt() {
         return super.getUpdatedAt();
-    }
-
-    @Override
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-    public Boolean isActivated() {
-        return super.isActivated();
-    }
-
-    @Override
-    @Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-    public Role getRole() {
-        return super.getRole();
     }
 }

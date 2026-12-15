@@ -6,7 +6,7 @@ import com.rs2.service.authorization.model.dto.account.request.PostAccountComman
 import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.repository.AccountRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.DuplicateEntryException;
+import com.rs2.service.core.exception.business.DuplicateEntryException;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

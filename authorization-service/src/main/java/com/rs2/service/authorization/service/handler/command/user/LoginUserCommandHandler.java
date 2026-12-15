@@ -1,23 +1,19 @@
 package com.rs2.service.authorization.service.handler.command.user;
 
-import com.rs2.service.authorization.context.JwtContextHolder;
+import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.exception.InvalidCredentialsException;
 import com.rs2.service.authorization.exception.translator.ExceptionTranslator;
 import com.rs2.service.authorization.model.TokenType;
 import com.rs2.service.authorization.model.dto.user.request.LoginUserCommand;
 import com.rs2.service.authorization.model.dto.user.response.LoginUserResponse;
-import com.rs2.service.authorization.model.entity.AccountEntity;
 import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.AccountRepository;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import jakarta.persistence.NoResultException;
-import jakarta.persistence.PersistenceException;
-import java.time.Instant;
-import java.util.Date;
+import com.rs2.service.core.exception.business.RecordNotFoundException;
+import java.util.List;
+import java.util.Objects;
+import javax.crypto.SecretKey;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -39,13 +35,21 @@ public final class LoginUserCommandHandler implements CommandHandler<LoginUserCo
 
     private final TokenRepository tokenRepository;
 
+    private final JwtProperties jwtProperties;
+
+    private final SecretKey jwtSigningKey;
+
     public LoginUserCommandHandler(
             AuthenticationManager authenticationmanager,
             AccountRepository accountRepository,
-            TokenRepository tokenRepository) {
+            TokenRepository tokenRepository,
+            JwtProperties jwtProperties,
+            SecretKey jwtSigningKey) {
         this.authenticationManager = authenticationmanager;
         this.accountRepository = accountRepository;
         this.tokenRepository = tokenRepository;
+        this.jwtProperties = jwtProperties;
+        this.jwtSigningKey = jwtSigningKey;
     }
 
     @Override
@@ -66,55 +70,41 @@ public final class LoginUserCommandHandler implements CommandHandler<LoginUserCo
             throw tException;
         }
 
-        var userEntity = accountRepository.findBy("username", username, false);
+        TokenEntity accessToken;
+        TokenEntity refreshToken;
 
+        var validUserTokens = tokenRepository.findValidTokens(username);
+        if (validUserTokens.size() >= 2) {
+            accessToken = validUserTokens.get(TokenType.ACCESS);
+            refreshToken = validUserTokens.get(TokenType.REFRESH);
+        } else if (!validUserTokens.isEmpty() && Objects.isNull(validUserTokens.get(TokenType.ACCESS))) {
+            refreshToken = validUserTokens.get(TokenType.REFRESH);
 
-        var createdAt = Instant.now();
-        var accessTokenValidity = createdAt.plusSeconds(JwtContextHolder.getAccessTokenValidityInSeconds());
-        var refreshTokenValidity = createdAt.plusSeconds(JwtContextHolder.getRefreshTokenValidityInSeconds());
-        var accessToken = new TokenEntity(
-                generateToken(userEntity, Jwts
-                        .claims()
-                        .issuedAt(Date.from(createdAt))
-                        .expiration(Date.from(accessTokenValidity))
-                        .build()),
-                TokenType.ACCESS,
-                createdAt,
-                accessTokenValidity,
-                userEntity
-        );
-        var refreshToken = new TokenEntity(
-                generateToken(userEntity, Jwts
-                        .claims()
-                        .issuedAt(Date.from(createdAt))
-                        .expiration(Date.from(refreshTokenValidity))
-                        .build()),
-                TokenType.REFRESH,
-                createdAt,
-                refreshTokenValidity,
-                userEntity
-        );
+            var userEntity = refreshToken.getAccount();
+            var accessTokenValidity = jwtProperties.accessTokenValidity();
+            accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
 
-        try {
-            tokenRepository.save(accessToken);
-            tokenRepository.save(refreshToken);
-        } catch (RuntimeException ex) {
-            throw ExceptionTranslator.translate(ex);
+            try {
+                tokenRepository.save(accessToken);
+            } catch (RuntimeException ex) {
+                throw ExceptionTranslator.translate(ex);
+            }
+        } else {
+            var userEntity = accountRepository.findBy("username", username, false);
+
+            var accessTokenValidity = jwtProperties.accessTokenValidity();
+            accessToken = new TokenEntity(TokenType.ACCESS, accessTokenValidity, userEntity, jwtSigningKey);
+
+            var refreshTokenValidity = jwtProperties.refreshTokenValidity();
+            refreshToken = new TokenEntity(TokenType.REFRESH, refreshTokenValidity, userEntity, jwtSigningKey);
+
+            try {
+                List.of(accessToken, refreshToken).forEach(tokenRepository::save);
+            } catch (RuntimeException ex) {
+                throw ExceptionTranslator.translate(ex);
+            }
         }
 
-        return new LoginUserResponse(
-                accessToken.getToken(),
-                refreshToken.getToken()
-        );
-    }
-
-    public String generateToken(AccountEntity entity, Claims claims) {
-        return Jwts
-                .builder()
-                .id(entity.getId().toString())
-                .subject(entity.getUsername())
-                .claims(claims)
-                .signWith(JwtContextHolder.getSecretKey())
-                .compact();
+        return new LoginUserResponse(accessToken.getToken(), refreshToken.getToken());
     }
 }

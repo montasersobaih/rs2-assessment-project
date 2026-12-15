@@ -29,15 +29,20 @@ public class RegisterUserCommand extends AccountSchema implements Command<Regist
 
     @Override
     @JsonIgnore
-    public Boolean isActivated() {
-        return super.isActivated();
+    public Boolean getActivated() {
+        return super.getActivated();
     }
 
     @Override
     @JsonIgnore
-    @JacksonInject("defaultRole")
     public Role getRole() {
         return super.getRole();
+    }
+
+    @Override
+    @JacksonInject("defaultRole")
+    public void setRole(Role role) {
+        super.setRole(role);
     }
 
     @Override

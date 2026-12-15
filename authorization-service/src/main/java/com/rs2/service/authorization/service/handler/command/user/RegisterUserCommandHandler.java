@@ -10,16 +10,12 @@ import com.rs2.service.authorization.model.entity.TokenEntity;
 import com.rs2.service.authorization.repository.AccountRepository;
 import com.rs2.service.authorization.repository.TokenRepository;
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.BaseException;
-import com.rs2.service.core.exception.datasource.DuplicateEntryException;
-import com.rs2.service.core.exception.technical.TechnicalException;
+import com.rs2.service.core.exception.business.DuplicateEntryException;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
-import org.springframework.dao.DataAccessException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 

@@ -1,12 +1,10 @@
 package com.rs2.service.authorization.configuration;
 
-import com.rs2.service.authorization.configuration.properties.JwtProperties;
 import com.rs2.service.authorization.model.Role;
 import java.util.Map;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestClient;
 import tools.jackson.databind.InjectableValues;
 
 /**
