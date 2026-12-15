@@ -8,11 +8,11 @@ COPY . .
 RUN chmod +x mvnw
 
 RUN --mount=type=cache,target=/root/.m2/repository \
-    ./mvnw --batch-mode --no-transfer-progress \
-    clean package -pl authorization-service -am -DskipTests
+    ./mvnw --batch-mode --no-transfer-progress -f pom.xml -N install -DskipTests && \
+    ./mvnw --batch-mode --no-transfer-progress -f common-core/pom.xml clean install -DskipTests && \
+    ./mvnw --batch-mode --no-transfer-progress -f authorization-service/pom.xml clean package -DskipTests
 
-RUN cp target/*.jar ./application.jar
-
+RUN cp authorization-service/target/*.jar ./application.jar
 
 # Stage 2: jar file layers extraction
 FROM eclipse-temurin:21-jre AS extraction
