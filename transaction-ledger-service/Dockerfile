@@ -38,4 +38,4 @@ USER app
 
 EXPOSE 8010
 
-ENTRYPOINT ["sh", "-c", "exec java -jar ./application.jar"]
+ENTRYPOINT ["java", "-jar", "./application.jar"]
