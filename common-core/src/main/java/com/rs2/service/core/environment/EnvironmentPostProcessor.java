@@ -7,7 +7,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.io.ClassPathResource;
 
 /**
- * <p><b>Project:</b> common-core</p>
+ * <p><b>Project:</b> rs2-assessment-project</p>
  *
  * @author Montaser Jamal
  * @created 06-12-2026
