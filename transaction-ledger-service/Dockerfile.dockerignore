@@ -17,5 +17,4 @@
 !transaction-ledger-service/
 !transaction-ledger-service/src/
 !transaction-ledger-service/src/**
-!transaction-ledger-service/Dockerfile.dockerignore
 !transaction-ledger-service/pom.xml
