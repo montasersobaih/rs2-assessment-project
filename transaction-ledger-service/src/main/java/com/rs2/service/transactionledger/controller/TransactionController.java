@@ -3,13 +3,14 @@ package com.rs2.service.transactionledger.controller;
 import com.rs2.service.core.cqrs.CommandExecutor;
 import com.rs2.service.core.rest.dto.RestMetadata;
 import com.rs2.service.core.rest.dto.RestResponse;
+import com.rs2.service.core.security.jwt.dto.JwtVerificationResponse;
+import com.rs2.service.core.validation.group.Full;
 import com.rs2.service.transactionledger.model.dto.transaction.request.GetTransactionCommand;
 import com.rs2.service.transactionledger.model.dto.transaction.request.GetTransactionsCommand;
 import com.rs2.service.transactionledger.model.dto.transaction.request.PostTransactionCommand;
 import com.rs2.service.transactionledger.model.dto.transaction.response.GetTransactionResponse;
 import com.rs2.service.transactionledger.model.dto.transaction.response.GetTransactionsResponse;
 import com.rs2.service.transactionledger.model.dto.transaction.response.PostTransactionResponse;
-import com.rs2.service.transactionledger.validation.group.PostValidation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -24,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -53,7 +54,7 @@ interface TransactionControllerDocumentation {
     @ApiResponse(responseCode = "200", description = "Transactions retrieved successfully")
     RestResponse<GetTransactionsResponse> getTransactions(
             @ParameterObject GetTransactionsCommand command,
-            Authentication authentication);
+            JwtVerificationResponse principal);
 
     @Operation(
             operationId = "postTransaction",
@@ -68,7 +69,7 @@ interface TransactionControllerDocumentation {
                             mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = PostTransactionCommand.class)))
             PostTransactionCommand command,
-            Authentication authentication);
+            JwtVerificationResponse principal);
 
     @Operation(
             operationId = "getTransaction",
@@ -86,7 +87,7 @@ interface TransactionControllerDocumentation {
                             format = "uuid",
                             example = "3fa85f64-5717-4562-b3fc-2c963f66afa6"))
             UUID id,
-            Authentication authentication);
+            JwtVerificationResponse principal);
 }
 
 @Validated
@@ -108,11 +109,10 @@ public class TransactionController implements TransactionControllerDocumentation
     @GetMapping
     public RestResponse<GetTransactionsResponse> getTransactions(
             @ModelAttribute GetTransactionsCommand command,
-            Authentication authentication) {
+            @AuthenticationPrincipal JwtVerificationResponse principal) {
 
-        Optional.of(authentication)
-                .map(Authentication::getPrincipal)
-                .map(UUID.class::cast)
+        Optional.of(principal)
+                .map(JwtVerificationResponse::getId)
                 .ifPresent(command::setUserId);
 
         var response = cExecutor.execute(command);
@@ -122,13 +122,12 @@ public class TransactionController implements TransactionControllerDocumentation
     @PostMapping(
             consumes = MediaType.APPLICATION_JSON_VALUE)
     public RestResponse<PostTransactionResponse> postTransaction(
-            @Validated(PostValidation.class)
+            @Validated(Full.class)
             @RequestBody PostTransactionCommand command,
-            Authentication authentication) {
+            @AuthenticationPrincipal JwtVerificationResponse principal) {
 
-        Optional.of(authentication)
-                .map(Authentication::getPrincipal)
-                .map(UUID.class::cast)
+        Optional.of(principal)
+                .map(JwtVerificationResponse::getId)
                 .ifPresent(command::setUserId);
 
         var transactionResponse = cExecutor.execute(command);
@@ -139,12 +138,11 @@ public class TransactionController implements TransactionControllerDocumentation
             path = "/{id}")
     public RestResponse<GetTransactionResponse> getTransaction(
             @PathVariable("id") UUID id,
-            Authentication authentication) {
+            @AuthenticationPrincipal JwtVerificationResponse principal) {
 
         var userId = Optional
-                .of(authentication)
-                .map(Authentication::getPrincipal)
-                .map(UUID.class::cast)
+                .of(principal)
+                .map(JwtVerificationResponse::getId)
                 .get();
 
         var transaction = cExecutor.execute(new GetTransactionCommand(id, userId));
