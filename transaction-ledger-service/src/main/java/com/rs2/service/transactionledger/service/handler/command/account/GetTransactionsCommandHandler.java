@@ -1,13 +1,13 @@
 package com.rs2.service.transactionledger.service.handler.command.account;
 
 import com.rs2.service.core.cqrs.CommandHandler;
+import com.rs2.service.core.database.query.DateRange;
+import com.rs2.service.core.database.query.SearchCriteria;
 import com.rs2.service.core.rest.dto.Pagination;
 import com.rs2.service.transactionledger.model.dto.transaction.request.GetTransactionsCommand;
 import com.rs2.service.transactionledger.model.dto.transaction.response.GetTransactionResponse;
 import com.rs2.service.transactionledger.model.dto.transaction.response.GetTransactionsResponse;
 import com.rs2.service.transactionledger.repository.TransactionRepository;
-import com.rs2.service.transactionledger.repository.criteria.DateRange;
-import com.rs2.service.transactionledger.repository.criteria.SearchCriteria;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
