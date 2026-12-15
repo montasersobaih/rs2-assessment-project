@@ -3,8 +3,8 @@ services:
     profiles: [ "build" ]
     image: authorization-service
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: authorization-service/Dockerfile
   authorization-service:
     profiles: [ "run" ]
     image: authorization-service
