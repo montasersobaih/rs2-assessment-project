@@ -15,6 +15,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class TransactionLedgerServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(TransactionLedgerServiceApplication.class);
+        SpringApplication.run(TransactionLedgerServiceApplication.class, args);
     }
 }
