@@ -1,7 +1,6 @@
 package com.rs2.service.transactionledger.service.handler.command.account;
 
 import com.rs2.service.core.cqrs.CommandHandler;
-import com.rs2.service.core.exception.datasource.RecordNotFoundException;
 import com.rs2.service.transactionledger.exception.translator.ExceptionTranslator;
 import com.rs2.service.transactionledger.model.dto.transaction.request.GetTransactionCommand;
 import com.rs2.service.transactionledger.model.dto.transaction.response.GetTransactionResponse;

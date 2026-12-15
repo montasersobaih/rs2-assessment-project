@@ -2,8 +2,8 @@ package com.rs2.service.transactionledger.model;
 
 import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.jackson.deserializer.StringToUpperCaseDeserializer;
-import com.rs2.service.transactionledger.validation.group.PatchValidation;
-import com.rs2.service.transactionledger.validation.group.PostValidation;
+import com.rs2.service.core.validation.group.Full;
+import com.rs2.service.core.validation.group.Partial;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -45,39 +45,39 @@ interface TransactionSchemaValidation extends TransactionSchemaPropertyDeseriali
     UUID getId();
 
     @NotNull(
-            groups = {PostValidation.class})
+            groups = {Full.class})
     @DecimalMin(
             value = "0.01",
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     @Digits(
             integer = 15,
             fraction = 4,
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     BigDecimal getAmount();
 
     @NotNull(
-            groups = {PostValidation.class})
+            groups = {Full.class})
     @Pattern(
             regexp = "^[A-Z]{3}$",
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     String getCurrency();
 
     @NotBlank(
-            groups = {PostValidation.class})
+            groups = {Full.class})
     @Size(
             max = 255,
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     String getDescription();
 
     @NotBlank(
-            groups = {PostValidation.class})
+            groups = {Full.class})
     @Size(
             min = 15,
             max = 34,
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     @Pattern(
             regexp = "^[A-Z]{2}[0-9]{2}[A-Z0-9]+$",
-            groups = {PostValidation.class, PatchValidation.class})
+            groups = {Full.class, Partial.class})
     String getIban();
 }
 

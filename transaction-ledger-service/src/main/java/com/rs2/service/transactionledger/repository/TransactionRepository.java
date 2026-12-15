@@ -1,7 +1,7 @@
 package com.rs2.service.transactionledger.repository;
 
+import com.rs2.service.core.database.query.SearchCriteria;
 import com.rs2.service.transactionledger.model.entity.TransactionEntity;
-import com.rs2.service.transactionledger.repository.criteria.SearchCriteria;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -45,7 +45,7 @@ public class TransactionRepository {
         var conditions = new ArrayList<Predicate>();
         conditions.add(cBuilder.equal(root.get("userId"), userId));
 
-        var creationDateRange = searchCriteria.creationDateRange();
+        var creationDateRange = searchCriteria.getCreationDateRange();
         if (Objects.nonNull(creationDateRange)) {
             var property = root.<Instant>get("createdAt");
             var from = creationDateRange.from();
@@ -63,7 +63,7 @@ public class TransactionRepository {
                 .where(conditions)
                 .orderBy(cBuilder.desc(root.get("createdAt")));
 
-        var pageable = searchCriteria.pageable();
+        var pageable = searchCriteria.getPageable();
 
         var typedQuery = entityManager.createQuery(query);
         typedQuery.setFirstResult((int) pageable.getOffset());

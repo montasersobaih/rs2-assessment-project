@@ -15,6 +15,8 @@ RUN --mount=type=cache,target=/root/.m2/repository \
 RUN cp transaction-ledger-service/target/*.jar ./application.jar
 
 
+
+
 # Stage 2: jar file layers extraction
 FROM eclipse-temurin:21-jre AS extraction
 

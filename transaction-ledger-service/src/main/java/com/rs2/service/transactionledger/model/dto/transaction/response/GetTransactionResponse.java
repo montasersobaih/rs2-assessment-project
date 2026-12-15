@@ -1,7 +1,8 @@
 package com.rs2.service.transactionledger.model.dto.transaction.response;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.rs2.service.transactionledger.model.TransactionSchema;
+import java.util.UUID;
 
 /**
  * <p><b>Project:</b> rs2-assessment-project</p>
@@ -11,5 +12,11 @@ import com.rs2.service.transactionledger.model.TransactionSchema;
  * @since 1.0.0
  */
 
-@JsonIgnoreProperties("userId")
-public final class GetTransactionResponse extends TransactionSchema {}
+public final class GetTransactionResponse extends TransactionSchema {
+
+    @Override
+    @JsonIgnore
+    public UUID getUserId() {
+        return super.getUserId();
+    }
+}
