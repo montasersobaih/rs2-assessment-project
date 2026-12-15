@@ -1,7 +1,9 @@
 package com.rs2.service.core.cqrs;
 
+import com.rs2.service.core.utilities.StringUtils;
+
 /**
- * <p><b>Project:</b> rs2-assessment-project</p>
+ * <p><b>Project:</b> common-core</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026
@@ -10,6 +12,6 @@ package com.rs2.service.core.cqrs;
 public interface Command<R> {
 
     default String handlerName() {
-        return getClass().getSimpleName().concat("Handler");
+        return StringUtils.deCapitalize(getClass().getSimpleName()).concat("Handler");
     }
 }

@@ -5,10 +5,9 @@ import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 /**
- * <p><b>Project:</b> rs2-assessment-project</p>
+ * <p><b>Project:</b> common-core</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026
@@ -30,8 +29,7 @@ public final class CommandExecutor {
         var handlerName = command.handlerName();
 
         try {
-            var beanName = StringUtils.uncapitalize(handlerName);
-            return ((CommandHandler<T, R>) aContext.getBean(beanName)).handle(command);
+            return ((CommandHandler<T, R>) aContext.getBean(handlerName)).handle(command);
         } catch (NoSuchBeanDefinitionException ex) {
             throw new CQRSHandlerNotFoundException(handlerName);
         }

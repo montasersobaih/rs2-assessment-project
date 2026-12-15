@@ -1,6 +1,7 @@
 package com.rs2.service.core.exception.handler;
 
-import com.rs2.service.core.exception.ApplicationException;
+import com.rs2.service.core.exception.BaseException;
+import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestError;
 import com.rs2.service.core.rest.dto.RestResponse;
 import java.util.List;
@@ -18,7 +19,7 @@ import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
 /**
- * <p><b>Project:</b> rs2-assessment-project</p>
+ * <p><b>Project:</b> common-core</p>
  *
  * @author Montaser Jamal
  * @created 01-12-2026
@@ -26,45 +27,46 @@ import tools.jackson.databind.exc.InvalidFormatException;
  */
 
 @ResponseStatus(HttpStatus.OK)
-public abstract class BaseRestExceptionHandler {
+public abstract class RestBaseExceptionHandler {
+
+    private static final String MESSAGE_KEY_PREFIX = "message.";
 
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
     private final MessageSource messageSource;
 
-    protected BaseRestExceptionHandler(MessageSource messageSource) {
+    protected RestBaseExceptionHandler(MessageSource messageSource) {
         this.messageSource = Objects.requireNonNull(messageSource, "messageSource must not be null");
     }
 
     @ExceptionHandler(RuntimeException.class)
-    private RestResponse<RestError> handle(RuntimeException exception) {
-        log.error("An unexpected exception has occurred", exception);
-        return error(new ApplicationException(exception));
+    private RestResponse<?> handle(RuntimeException exception) {
+        log.error("Unhandled exception thrown", exception);
+        return error(new TechnicalException());
     }
 
-    protected RestResponse<RestError> handle(JacksonException exception) {
+    protected RestResponse<?> handle(JacksonException exception) {
         var caused = Optional.of(exception).map(Throwable::getCause).orElse(exception);
-        log.error("Jackson exception has occurred", exception);
+        log.error("Jackson Error: {}", exception.getMessage());
 
-        if (caused instanceof ApplicationException ex) {
-            return error(ex); //bad request
-        } else if (caused instanceof InvalidFormatException ex) {
-            log.warn("\tInvalidFormatException:- {}", ex.getValue());
-            log.warn("\tInvalidFormatException:- {}", ex.getOriginalMessage());
-            log.warn("\tInvalidFormatException:- {}", ex.getPath());
-            log.warn("\tInvalidFormatException:- {}", ex.getTargetType());
+        if (caused instanceof BaseException e) {
+            return error(e); //bad request
+        } else if (caused instanceof InvalidFormatException e) {
+            log.warn("\tInvalidFormatException:- {}", e.getValue());
+            log.warn("\tInvalidFormatException:- {}", e.getOriginalMessage());
+            log.warn("\tInvalidFormatException:- {}", e.getPath());
+            log.warn("\tInvalidFormatException:- {}", e.getTargetType());
 
-            return error(new ApplicationException()); // internal server error
+            return error(new TechnicalException()); // internal server error
         } else if (caused instanceof StreamReadException) {
-            return error(new ApplicationException()); // bad request
+            return error(new TechnicalException()); // bad request
         }
 
-        return error(new ApplicationException());
+        return error(new TechnicalException());
     }
 
-    protected final RestResponse<RestError> error(ApplicationException exception) {
+    protected final RestResponse<?> error(BaseException exception) {
         var tMessage = translateMessage(exception.getMessage());
-        tMessage = tMessage.formatted(exception.getMessageParameters());
         return new RestResponse<>(new RestError(
                 exception.getHttpStatus(),
                 List.of(tMessage)
@@ -72,6 +74,7 @@ public abstract class BaseRestExceptionHandler {
     }
 
     protected final String translateMessage(String messageKey) {
-        return messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
+        return messageSource.getMessage(
+                MESSAGE_KEY_PREFIX + messageKey, null, LocaleContextHolder.getLocale());
     }
 }
