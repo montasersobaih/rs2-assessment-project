@@ -3,8 +3,8 @@ services:
     profiles: [ "build" ]
     image: transaction-service
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: transaction-ledger-service/Dockerfile
   transaction-service:
     profiles: [ "run" ]
     image: transaction-service

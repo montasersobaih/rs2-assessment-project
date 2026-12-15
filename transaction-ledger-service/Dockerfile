@@ -8,10 +8,13 @@ COPY . .
 RUN chmod +x mvnw
 
 RUN --mount=type=cache,target=/root/.m2/repository \
-    ./mvnw --batch-mode --no-transfer-progress \
-    clean package -pl transaction-ledger-service -am -DskipTests
+    ./mvnw --batch-mode --no-transfer-progress -f pom.xml -N install -DskipTests && \
+    ./mvnw --batch-mode --no-transfer-progress -f common-core/pom.xml clean install -DskipTests && \
+    ./mvnw --batch-mode --no-transfer-progress -f transaction-ledger-service/pom.xml clean package -DskipTests
 
-RUN cp target/*.jar ./application.jar
+RUN cp transaction-ledger-service/target/*.jar ./application.jar
+
+
 
 
 # Stage 2: jar file layers extraction
