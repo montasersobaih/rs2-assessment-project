@@ -30,8 +30,8 @@ public final class PostTransactionCommandHandler implements CommandHandler<PostT
         var entity = command.mapTo(TransactionEntity.class);
 
         try {
-            var uuid = repository.save(entity);
-            return new PostTransactionResponse(uuid);
+            repository.save(entity);
+            return new PostTransactionResponse(entity.getId());
         } catch (RuntimeException ex) {
             throw ExceptionTranslator.translate(ex);
         }
