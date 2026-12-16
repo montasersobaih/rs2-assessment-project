@@ -6,9 +6,10 @@ services:
       context: ..
       dockerfile: transaction-ledger-service/Dockerfile
   transaction-service:
-    profiles: [ "run" ]
+    profiles: [ "dev" ]
     image: transaction-service
     container_name: transaction_service
     # restart: unless-stopped
     network_mode: host
+    env_file: .env.dev
     command: --spring.profiles.active=dev
