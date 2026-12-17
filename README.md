@@ -17,7 +17,8 @@ Both services are Spring Boot applications backed by PostgreSQL and expose REST 
 ### Service responsibilities
 
 #### Authorization Service (`authorization-service`)
-- **Port (default):** `9000`
+
+- **Port (default):** `8000`
 - **Responsibilities:**
   - User registration and activation (`/v1/users/...`)
   - User login and token issuance (`/v1/users/login`)
@@ -29,11 +30,11 @@ Both services are Spring Boot applications backed by PostgreSQL and expose REST 
   - Public endpoints: Swagger/OpenAPI paths and `/v1/users/**`, `/v1/token/**`
   - All other endpoints require authentication
 - **Persistence:**
-  - PostgreSQL via Spring Data JPA/Hibernate
   - Schema managed with `ddl-auto: update`
 
 #### Transaction Ledger Service (`transaction-ledger-service`)
-- **Port (default):** `9010`
+
+- **Port (default):** `8010`
 - **Responsibilities:**
   - Create and list transactions (`/v1/transactions`)
   - Fetch a transaction by ID (`/v1/transactions/{id}`)
@@ -42,12 +43,12 @@ Both services are Spring Boot applications backed by PostgreSQL and expose REST 
   - Requests are authenticated via a JWT verification filter
   - The filter verifies tokens by calling the authorization service endpoint configured at `spring.security.jwt.token-verify-url`
 - **Persistence:**
-  - PostgreSQL via Spring Data JPA/Hibernate
   - Schema managed with `ddl-auto: update`
 
 ### Shared core (`common-core`)
 
 `common-core` provides reusable building blocks used by both services, including:
+
 - A lightweight CQRS-style command/handler pattern (`Command`, `CommandHandler`, `CommandExecutor`)
 - Common REST response wrappers (`RestResponse`, `RestMetadata`, etc.)
 - Shared exception and error-handling support
@@ -86,8 +87,9 @@ Configured via environment variables (see `authorization-service/src/main/resour
 - `JWT_KEY_SECRET`
 
 Defaults:
-- JWT access token validity: `900s`
-- JWT refresh token validity: `1440s`
+
+- JWT access token validity: `15 minutes` (`1 hour` when the `dev` profile is active)
+- JWT refresh token validity: `8 hours`
 
 ### Transaction ledger service
 Configured via environment variables (see `transaction-ledger-service/src/main/resources/application.yml`):
@@ -102,63 +104,116 @@ Configured via environment variables (see `transaction-ledger-service/src/main/r
 
 ## Running with Docker
 
-> Note: The compose files in this repository are simple and partially environment-specific (for example, `network_mode: host` and hardcoded values in the root `compose.yml`). Review and adjust them for your machine/network before use.
-
 ### Prerequisites
 
-- Docker and Docker Compose
+- Docker (Docker Compose is optional)
 - (Optional, for local non-Docker builds) JDK 21 + Maven wrapper (`./mvnw`)
+- Make sure that you are running the commands from the project root directory.
 
 ### 1) Start PostgreSQL (and optional pgAdmin)
 
-The root `compose.yml` defines:
-- `postgres-service` (Postgres 18.3, exposed on host port `58100`)
-- `pgadmin-service` (pgAdmin, exposed on host port `15000`)
+#### Using Docker
 
-Start the database services:
+**PostgreSQL network**
 
 ```bash
-docker compose -f compose.yml up -d
+docker network create network.postgres
 ```
 
-This creates a Postgres instance with the default credentials defined in `compose.yml`
+**PostgreSQL database**
+
+```bash
+docker run -d \
+  --name postgres \
+  --network network.postgres \
+  -p 0.0.0.0:58100:5432 \
+  -e POSTGRES_USER=rs2 \
+  -e POSTGRES_PASSWORD=Anything \
+  -e POSTGRES_DB=rs2_database \
+  postgres:18.3
+```
+
+#### Using Docker Compose (if installed)
+
+```bash
+docker compose up -d
+```
 
 ### 2) Build service images
 
-Each service has its own `compose.yml` with a `build` profile. Build from the **repository root** context (the Dockerfiles copy the whole workspace and package the selected module).
+#### authorization service
 
-Build authorization service image:
-
-```bash
-docker compose -f authorization-service/compose.yml --profile build build
-```
-
-Build transaction ledger service image:
+**Using Docker**
 
 ```bash
-docker compose -f transaction-ledger-service/compose.yml --profile build build
+docker image build . \
+    -f authorization-service/Dockerfile \
+    -t authorization-service
 ```
 
-These commands produce local images named `authorization-service` and `transaction-service` (as defined in the service compose files).
+**Using Docker Compose (if installed)**
+
+```bash
+docker compose \
+    -f authorization-service/compose.yml \
+    --profile build \
+    build
+```
+
+#### transaction ledger service
+
+**Using Docker**
+
+```bash
+docker image build . \
+    -f transaction-ledger-service/Dockerfile \
+    -t transaction-service
+```
+
+**Using Docker Compose (if installed)**
+
+```bash
+docker compose \
+    -f transaction-ledger-service/compose.yml \
+    --profile build \
+    build
+```
+
+These commands produce local images named `authorization-service` and `transaction-service`.
 
 ### 3) Run services
 
-The provided service compose files use `network_mode: host` and run with `--spring.profiles.active=dev`, but they do **not** define required environment variables. You must supply the environment variables listed above when running.
+#### Authorization service
+
+**Using Docker**
 
 ```bash
-# Authorization service
-docker run --rm --name authorization_service \
+docker run --rm --name authorization_service -d \
   --network host \
   -e DATABASE_HOST=localhost \
   -e DATABASE_PORT=58100 \
   -e DATABASE_NAME=rs2_database \
   -e DATABASE_USERNAME=rs2 \
   -e DATABASE_PASSWORD=Anything \
-  -e JWT_KEY_SECRET=change-me \
+  -e JWT_KEY_SECRET=ACD53F6EA8A9A5A7E553ACA74CF71CCD3238508CC17AF2CCD3504163667FB265 \
   authorization-service --spring.profiles.active=dev
+```
 
-# Transaction ledger service
-docker run --rm --name transaction_service \
+**Using Docker Compose (if installed)**
+
+```bash
+docker compose \
+    -f authorization-service/compose.yml \
+    --profile dev \
+    up -d
+```
+
+#### Transaction ledger service
+
+**Using Docker**
+
+```bash
+docker run --rm --name transaction_service -d \
   --network host \
   -e DATABASE_HOST=localhost \
   -e DATABASE_PORT=58100 \
@@ -166,21 +221,31 @@ docker run --rm --name transaction_service \
   -e DATABASE_USERNAME=rs2 \
   -e DATABASE_PASSWORD=Anything \
   -e AUTHORIZATION_SERVICE_HOST=localhost \
-  -e AUTHORIZATION_SERVICE_PORT=9000 \
+  -e AUTHORIZATION_SERVICE_PORT=8000 \
   transaction-service --spring.profiles.active=dev
 ```
 
-> If you are not using host networking, replace `--network host` with an appropriate Docker network and use container/service DNS names instead of `localhost`.
+**Using Docker Compose (if installed)**
+
+```bash
+docker compose \
+    -f transaction-ledger-service/compose.yml \
+    --profile dev \
+    up -d
+```
+
+> These examples use `--network host` and `localhost` addresses. If you run containers on a different Docker network, update hostnames/ports
+> accordingly.
 
 ### 4) Verify the services
 
 Once running:
 
-- Authorization Service base URL: `http://localhost:9000`
-- Transaction Ledger Service base URL: `http://localhost:9010`
+- Authorization Service base URL: `http://localhost:8000`
+- Transaction Ledger Service base URL: `http://localhost:8010`
 - Swagger UI (if enabled by Springdoc defaults):
-  - `http://localhost:9000/swagger-ui.html`
-  - `http://localhost:9010/swagger-ui.html`
+  - `http://localhost:8000/swagger-ui.html`
+  - `http://localhost:8010/swagger-ui.html`
 
 ## API surface (summary)
 
@@ -206,10 +271,3 @@ You can build the whole project from the repository root:
 ```
 
 To run a service locally, provide the required environment variables and start the specific Spring Boot module (for example from your IDE, or by running the built jar with the appropriate env vars).
-
-## Notes / known repository details
-
-- The root `README.md` was minimal; this document reflects the current code/configuration in the repository.
-- The root `compose.yml` contains environment-specific values (e.g. database host and a JWT secret). Treat them as examples and replace secrets for real use.
-- The `transaction-ledger-service` Dockerfile exposes port `8010`, but the application is configured to run on port `9010` (`server.port=9010`). Use the configured application port when running the container.
-- Both services use `ddl-auto: update` and the authorization service runs SQL init from `classpath:datasource/initial-data.sql`.
