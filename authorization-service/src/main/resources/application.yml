@@ -17,7 +17,7 @@ spring:
   sql:
     init:
       mode: always
-      data-locations: classpath:datasource/initial-data.sql
+      data-locations: classpath:database/initial-postgres-data.sql
   security:
     jwt:
       secret: ${JWT_KEY_SECRET}
