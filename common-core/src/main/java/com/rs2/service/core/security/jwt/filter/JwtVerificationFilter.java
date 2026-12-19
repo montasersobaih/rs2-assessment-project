@@ -1,5 +1,6 @@
 package com.rs2.service.core.security.jwt.filter;
 
+import com.rs2.service.core.exception.technical.TechnicalException;
 import com.rs2.service.core.rest.dto.RestResponse;
 import com.rs2.service.core.security.authentication.AccessTokenAuthenticationToken;
 import com.rs2.service.core.security.jwt.dto.JwtVerificationResponse;
@@ -21,7 +22,6 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -62,13 +62,18 @@ public final class JwtVerificationFilter extends OncePerRequestFilter {
         var header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (Objects.nonNull(header) && header.startsWith("Bearer")) {
             var token = header.replaceFirst("Bearer\\s*", "");
+            RestResponse<?> restResponse;
 
-            var restResponse = restClient.post()
-                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                    .body(MultiValueMap.fromSingleValue(Map.of("token", token)))
-                    .accept(MediaType.APPLICATION_JSON)
-                    .retrieve()
-                    .body(RestResponse.class);
+            try {
+                restResponse = restClient.post()
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .body(MultiValueMap.fromSingleValue(Map.of("token", token)))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .retrieve()
+                        .body(RestResponse.class);
+            } catch (RuntimeException ex) {
+                throw new TechnicalException(ex);
+            }
 
             if (!restResponse.success()) {
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -86,8 +91,7 @@ public final class JwtVerificationFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } catch (RuntimeException ex) {
-            log.error("JwtVerificationFilter has thrown an exception", ex);
-            throw ex;
+            throw new TechnicalException(ex);
         }
     }
 }
